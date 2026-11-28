@@ -54,14 +54,14 @@
   <script>
     let produits = [];
 
-    // On définit des photos fiables (Pexels) selon le nom du produit
+    // Système de photos automatiques selon le nom du produit (Pexels = non bloqué par Apple)
     function getImageUrl(nom) {
-      if (nom.includes("Palette")) return "https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=500";
-      if (nom.includes("Lèvres") || nom.includes("Gloss")) return "https://images.pexels.com/photos/1115128/pexels-photo-1115128.jpeg?auto=compress&cs=tinysrgb&w=500";
-      if (nom.includes("Mascara") || nom.includes("Eyeliner")) return "https://images.pexels.com/photos/2152/sky-landscape-lights-clouds.jpg?auto=compress&cs=tinysrgb&w=500"; // Remplacer par un vrai mascara si besoin
-      if (nom.includes("Fond de Teint")) return "https://images.pexels.com/photos/1115128/pexels-photo-1115128.jpeg?auto=compress&cs=tinysrgb&w=500";
-      // Image par défaut (maquillage)
-      return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Palette") || nom.includes("Fard")) return "https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Lèvres") || nom.includes("Gloss") || nom.includes("Rouge")) return "https://images.pexels.com/photos/1115128/pexels-photo-1115128.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Mascara") || nom.includes("Eyeliner") || nom.includes("Crayon")) return "https://images.pexels.com/photos/2152/sky-landscape-lights-clouds.jpg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Fond") || nom.includes("Base")) return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Blush") || nom.includes("Highlighter") || nom.includes("Contouring")) return "https://images.pexels.com/photos/2113855/pexels-photo-2113855.jpeg?auto=compress&cs=tinysrgb&w=500";
+      return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500"; // Image par défaut
     }
 
     async function charger() {
@@ -82,7 +82,7 @@
       grille.innerHTML = liste.map(p => {
         const prix = (p.prixCentimes / 100).toFixed(2).replace('.', ',');
         const rupture = p.stock <= 0;
-        // On utilise l'image fiable de Pexels
+        // On utilise l'image fiable selon le nom
         const imgSrc = getImageUrl(p.nom);
         return `<div class="produit"><img src="${imgSrc}" alt="${p.nom}"><div class="infos"><div class="nom">${p.nom}</div><div class="prix">${prix} €</div><div class="stock">${rupture ? 'Rupture' : 'Stock : ' + p.stock}</div><button ${rupture ? 'disabled' : ''} onclick="acheter('${p._id}')">${rupture ? 'Épuisé' : 'Acheter'}</button></div></div>`;
       }).join('');
