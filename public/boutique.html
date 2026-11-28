@@ -61,7 +61,7 @@
       if (nom.includes("Mascara") || nom.includes("Eyeliner") || nom.includes("Crayon")) return "https://images.pexels.com/photos/2152/sky-landscape-lights-clouds.jpg?auto=compress&cs=tinysrgb&w=500";
       if (nom.includes("Fond") || nom.includes("Base")) return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
       if (nom.includes("Blush") || nom.includes("Highlighter") || nom.includes("Contouring")) return "https://images.pexels.com/photos/2113855/pexels-photo-2113855.jpeg?auto=compress&cs=tinysrgb&w=500";
-      return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500"; // Image par défaut
+      return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
     }
 
     async function charger() {
@@ -82,9 +82,20 @@
       grille.innerHTML = liste.map(p => {
         const prix = (p.prixCentimes / 100).toFixed(2).replace('.', ',');
         const rupture = p.stock <= 0;
-        // On utilise l'image fiable selon le nom
         const imgSrc = getImageUrl(p.nom);
-        return `<div class="produit"><img src="${imgSrc}" alt="${p.nom}"><div class="infos"><div class="nom">${p.nom}</div><div class="prix">${prix} €</div><div class="stock">${rupture ? 'Rupture' : 'Stock : ' + p.stock}</div><button ${rupture ? 'disabled' : ''} onclick="acheter('${p._id}')">${rupture ? 'Épuisé' : 'Acheter'}</button></div></div>`;
+        
+        // L'image et le nom sont cliquables et mènent vers la page produit
+        return `<div class="produit">
+          <a href="/produit.html?id=${p._id}"><img src="${imgSrc}" alt="${p.nom}"></a>
+          <div class="infos">
+            <a href="/produit.html?id=${p._id}" style="text-decoration:none; color:inherit;">
+              <div class="nom">${p.nom}</div>
+            </a>
+            <div class="prix">${prix} €</div>
+            <div class="stock">${rupture ? 'Rupture' : 'Stock : ' + p.stock}</div>
+            <button ${rupture ? 'disabled' : ''} onclick="acheter('${p._id}')">${rupture ? 'Épuisé' : 'Acheter'}</button>
+          </div>
+        </div>`;
       }).join('');
     }
     
