@@ -23,7 +23,7 @@
     .barre input:focus { border-color:var(--bleu); }
     .grille { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:14px; }
     .produit { background:var(--blanc); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.05); display:flex; flex-direction:column; }
-    .produit img { width:100%; aspect-ratio:1/1; object-fit:cover; background:#eee; }
+    .produit img { width:100%; aspect-ratio:1/1; object-fit:cover; background:#fafafa; }
     .produit .infos { padding:12px; display:flex; flex-direction:column; gap:6px; flex:1; }
     .produit .nom { font-size:14px; font-weight:600; line-height:1.2; }
     .produit .prix { font-size:15px; font-weight:700; color:var(--bleu); }
@@ -53,13 +53,17 @@
   </div>
   <script>
     let produits = [];
-    function imagePlaceholder(nom) {
-      const couleurs = ['#0055A4','#EF4135','#2e7d32','#c2185b','#6a1b9a','#ff8f00'];
-      const couleur = couleurs[nom.length % couleurs.length];
-      const initiale = nom.charAt(0).toUpperCase();
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect width='200' height='200' fill='${couleur}'/><text x='50%' y='50%' font-size='90' fill='white' text-anchor='middle' dominant-baseline='central' font-family='Arial'>${initiale}</text></svg>`;
-      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+
+    // On définit des photos fiables (Pexels) selon le nom du produit
+    function getImageUrl(nom) {
+      if (nom.includes("Palette")) return "https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Lèvres") || nom.includes("Gloss")) return "https://images.pexels.com/photos/1115128/pexels-photo-1115128.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Mascara") || nom.includes("Eyeliner")) return "https://images.pexels.com/photos/2152/sky-landscape-lights-clouds.jpg?auto=compress&cs=tinysrgb&w=500"; // Remplacer par un vrai mascara si besoin
+      if (nom.includes("Fond de Teint")) return "https://images.pexels.com/photos/1115128/pexels-photo-1115128.jpeg?auto=compress&cs=tinysrgb&w=500";
+      // Image par défaut (maquillage)
+      return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
     }
+
     async function charger() {
       const grille = document.getElementById('grille');
       try {
@@ -71,21 +75,24 @@
         grille.innerHTML = '<div class="vide">Impossible de charger les produits (Base de données non connectée).</div>';
       }
     }
+    
     function afficher(liste) {
       const grille = document.getElementById('grille');
       if (!liste.length) { grille.innerHTML = '<div class="vide">Aucun produit trouvé.</div>'; return; }
       grille.innerHTML = liste.map(p => {
         const prix = (p.prixCentimes / 100).toFixed(2).replace('.', ',');
         const rupture = p.stock <= 0;
-        // LA LIGNE MAGIQUE MODIFIÉE ICI :
-        const imgSrc = p.imageUrl ? p.imageUrl : imagePlaceholder(p.nom);
-        return `<div class="produit"><img src="${imgSrc}" alt="${p.nom}" onerror="this.src='${imagePlaceholder(p.nom)}'"><div class="infos"><div class="nom">${p.nom}</div><div class="prix">${prix} €</div><div class="stock">${rupture ? 'Rupture' : 'Stock : ' + p.stock}</div><button ${rupture ? 'disabled' : ''} onclick="acheter('${p._id}')">${rupture ? 'Épuisé' : 'Acheter'}</button></div></div>`;
+        // On utilise l'image fiable de Pexels
+        const imgSrc = getImageUrl(p.nom);
+        return `<div class="produit"><img src="${imgSrc}" alt="${p.nom}"><div class="infos"><div class="nom">${p.nom}</div><div class="prix">${prix} €</div><div class="stock">${rupture ? 'Rupture' : 'Stock : ' + p.stock}</div><button ${rupture ? 'disabled' : ''} onclick="acheter('${p._id}')">${rupture ? 'Épuisé' : 'Acheter'}</button></div></div>`;
       }).join('');
     }
+    
     function filtrer() {
       const q = document.getElementById('recherche').value.toLowerCase();
       afficher(produits.filter(p => p.nom.toLowerCase().includes(q)));
     }
+    
     async function acheter(produitId) {
       try {
         const r = await fetch('/api/acheter-produit', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ produitId, quantite: 1 }) });
