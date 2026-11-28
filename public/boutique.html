@@ -77,7 +77,9 @@
       grille.innerHTML = liste.map(p => {
         const prix = (p.prixCentimes / 100).toFixed(2).replace('.', ',');
         const rupture = p.stock <= 0;
-        return `<div class="produit"><img src="${imagePlaceholder(p.nom)}" alt="${p.nom}"><div class="infos"><div class="nom">${p.nom}</div><div class="prix">${prix} €</div><div class="stock">${rupture ? 'Rupture' : 'Stock : ' + p.stock}</div><button ${rupture ? 'disabled' : ''} onclick="acheter('${p._id}')">${rupture ? 'Épuisé' : 'Acheter'}</button></div></div>`;
+        // LA LIGNE MAGIQUE MODIFIÉE ICI :
+        const imgSrc = p.imageUrl ? p.imageUrl : imagePlaceholder(p.nom);
+        return `<div class="produit"><img src="${imgSrc}" alt="${p.nom}" onerror="this.src='${imagePlaceholder(p.nom)}'"><div class="infos"><div class="nom">${p.nom}</div><div class="prix">${prix} €</div><div class="stock">${rupture ? 'Rupture' : 'Stock : ' + p.stock}</div><button ${rupture ? 'disabled' : ''} onclick="acheter('${p._id}')">${rupture ? 'Épuisé' : 'Acheter'}</button></div></div>`;
       }).join('');
     }
     function filtrer() {
