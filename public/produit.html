@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Produit — Live Makeup</title>
+  <style>
+    :root { --bleu:#0055A4; --blanc:#FFFFFF; --rouge:#EF4135; --gris:#F4F6F8; --texte:#1a1a1a; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--gris); color:var(--texte); padding:20px; }
+    .bandeau { display:flex; height:6px; border-radius:6px; overflow:hidden; margin-bottom:20px; }
+    .bandeau span { flex:1; }
+    .bandeau .b { background:var(--bleu); }
+    .bandeau .w { background:var(--blanc); border-top:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; }
+    .bandeau .r { background:var(--rouge); }
+    .entete { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    h1 { font-size:22px; }
+    h1 .bleu { color:var(--bleu); }
+    h1 .rouge { color:var(--rouge); }
+    .retour { font-size:13px; color:var(--bleu); text-decoration:none; }
+    .contenu { background:var(--blanc); border-radius:12px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05); text-align:center; }
+    .contenu img { width:100%; max-width:300px; border-radius:12px; margin-bottom:20px; object-fit:cover; }
+    .contenu h2 { font-size:20px; margin-bottom:10px; }
+    .contenu .prix { font-size:24px; font-weight:700; color:var(--bleu); margin-bottom:10px; }
+    .contenu .desc { font-size:14px; color:#555; margin-bottom:20px; line-height:1.4; }
+    .contenu .stock { font-size:12px; color:#888; margin-bottom:20px; }
+    .contenu button { width:100%; padding:15px; background:var(--bleu); color:var(--blanc); border:none; border-radius:10px; font-size:16px; font-weight:600; cursor:pointer; }
+    .contenu button:active { transform:scale(0.98); }
+  </style>
+</head>
+<body>
+  <div class="bandeau"><span class="b"></span><span class="w"></span><span class="r"></span></div>
+  <div class="entete">
+    <h1><span class="bleu">LIVE</span> <span class="rouge">MAKEUP</span></h1>
+    <a href="/boutique.html" class="retour">← Boutique</a>
+  </div>
+  <div class="contenu" id="ficheProduit">
+    <p>Chargement du produit...</p>
+  </div>
+
+  <script>
+    function getImageUrl(nom) {
+      if (nom.includes("Palette") || nom.includes("Fard")) return "https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Lèvres") || nom.includes("Gloss") || nom.includes("Rouge")) return "https://images.pexels.com/photos/1115128/pexels-photo-1115128.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Mascara") || nom.includes("Eyeliner") || nom.includes("Crayon")) return "https://images.pexels.com/photos/2152/sky-landscape-lights-clouds.jpg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Fond") || nom.includes("Base")) return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
+      if (nom.includes("Blush") || nom.includes("Highlighter") || nom.includes("Contouring")) return "https://images.pexels.com/photos/2113855/pexels-photo-2113855.jpeg?auto=compress&cs=tinysrgb&w=500";
+      return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
+    }
+
+    async function chargerProduit() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      if (!id) { document.getElementById('ficheProduit').innerHTML = "<p>Produit introuvable.</p>"; return; }
+
+      try {
+        const r = await fetch('/api/produit/' + id);
+        if(!r.ok) throw new Error();
+        const p = await r.json();
+        
+        const prix = (p.prixCentimes / 100).toFixed(2).replace('.', ',');
+        const desc = p.description || "Découvrez ce magnifique produit de maquillage, idéal pour sublimer votre beauté au quotidien.";
+        const img = p.imageUrl ? p.imageUrl : getImageUrl(p.nom);
+
+        document.getElementById('ficheProduit').innerHTML = `
+          <img src="${img}" alt="${p.nom}">
+          <h2>${p.nom}</h2>
+          <div class="prix">${prix} €</div>
+          <div class="stock">Stock disponible : ${p.stock}</div>
+          <p class="desc">${desc}</p>
+          <button onclick="acheter('${p._id}')">Ajouter au panier</button>
+        `;
+      } catch (e) {
+        document.getElementById('ficheProduit').innerHTML = "<p>Erreur de connexion au serveur.</p>";
+      }
+    }
+
+    function acheter(produitId) {
+      let panier = JSON.parse(localStorage.getItem('panier')) || [];
+      const exist = panier.find(item => item.produitId === produitId);
+      if(exist) { exist.quantite++; } else { panier.push({ produitId, quantite: 1 }); }
+      localStorage.setItem('panier', JSON.stringify(panier));
+      alert('Produit ajouté au panier !');
+      window.location.href = '/boutique.html';
+    }
+
+    chargerProduit();
+  </script>
+</body>
+</html>
