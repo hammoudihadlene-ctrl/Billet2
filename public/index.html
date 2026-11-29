@@ -3,73 +3,162 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live Makeup</title>
+  <title>Live Makeup — Le maquillage en direct, livré chez vous</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bleu:#0055A4; --blanc:#FFFFFF; --rouge:#EF4135; --gris:#F4F6F8; --texte:#1a1a1a; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--gris); color:var(--texte); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:20px; }
-    
-    .nav { width:100%; max-width:420px; display:flex; justify-content:space-between; margin-bottom:20px; font-size:14px; }
-    .nav a { color:var(--bleu); text-decoration:none; font-weight:600; }
-    
-    .bandeau { display:flex; height:6px; width:100%; max-width:420px; border-radius:6px 6px 0 0; overflow:hidden; }
-    .bandeau span { flex:1; }
-    .bandeau .b { background:var(--bleu); }
-    .bandeau .w { background:var(--blanc); border-top:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; }
-    .bandeau .r { background:var(--rouge); }
-    
-    .carte { background:var(--blanc); width:100%; max-width:420px; border-radius:0 0 16px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:40px 30px; text-align:center; }
-    .logo { font-size:26px; font-weight:700; letter-spacing:1px; margin-bottom:8px; }
-    .logo .bleu { color:var(--bleu); }
-    .logo .rouge { color:var(--rouge); }
-    .sous-titre { color:#666; font-size:14px; margin-bottom:30px; }
-    
-    .btn { display:block; width:100%; padding:18px; font-size:16px; font-weight:600; border:none; border-radius:10px; cursor:pointer; margin-top:14px; text-decoration:none; color:var(--blanc); transition:transform 0.1s; }
-    .btn-live { background:var(--rouge); }
-    .btn-live:active { transform:scale(0.98); }
-    .btn-boutique { background:var(--bleu); }
-    .btn-boutique:active { transform:scale(0.98); }
-    .btn-video { background:#333; margin-top:10px; }
-    .btn small { display:block; font-size:12px; font-weight:400; opacity:0.85; margin-top:4px; }
-    
-    .footer { margin-top:24px; font-size:12px; color:#999; text-align:center; width:100%; max-width:420px; }
-    .footer a { color:var(--bleu); text-decoration:none; }
-    .mentions { margin-top:16px; padding-top:16px; border-top:1px solid #eee; font-size:11px; color:#aaa; line-height:1.5; }
-    
-    .lien-admin { display:block; margin-top:20px; font-size:10px; color:#ccc; text-decoration:none; }
+    :root {
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --secondary: #18181b;
+      --bg-light: #fff1f2;
+      --bg-page: #fafafa;
+      --text-main: #18181b;
+      --text-muted: #52525b;
+      --border: #e4e4e7;
+      --white: #ffffff;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-page); color: var(--text-main); line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
+
+    .announcement-bar { background: var(--secondary); color: var(--white); text-align: center; padding: 10px 16px; font-size: 0.85rem; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .live-dot { height: 10px; width: 10px; background: #ef4444; border-radius: 50%; animation: pulse 1.5s infinite; flex-shrink: 0; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+    header { background: var(--white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .nav-container { max-width: 1140px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--primary); }
+    .nav-links { display: flex; gap: 12px; align-items: center; }
+    .nav-btn { font-size: 0.9rem; font-weight: 600; padding: 8px 14px; border-radius: 99px; transition: 0.2s; }
+    .nav-btn:hover { background: var(--bg-light); color: var(--primary); }
+    .nav-btn-outline { border: 1px solid var(--border); }
+    .burger-btn { display: none; background: none; border: none; font-size: 1.6rem; cursor: pointer; }
+
+    .hero { max-width: 1140px; margin: 32px auto; padding: 0 20px; text-align: center; }
+    .hero-badge { display: inline-block; background: var(--bg-light); color: var(--primary); font-weight: 700; font-size: 0.85rem; padding: 6px 14px; border-radius: 99px; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(1.9rem, 5vw, 3.1rem); font-weight: 800; line-height: 1.15; margin-bottom: 14px; letter-spacing: -0.8px; }
+    .hero p { color: var(--text-muted); font-size: 1.05rem; max-width: 600px; margin: 0 auto 32px; }
+
+    .choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; max-width: 860px; margin: 0 auto; }
+    .choice-card { background: var(--white); border: 2px solid var(--border); border-radius: var(--radius); padding: 28px 22px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; transition: 0.2s; }
+    .choice-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+    .choice-card.featured { border-color: var(--primary); background: linear-gradient(to bottom right, #ffffff, #fff1f2); }
+    .card-icon { font-size: 2rem; margin-bottom: 12px; }
+    .choice-card h2 { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; }
+    .choice-card p { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 22px; }
+    .btn-primary, .btn-secondary { display: block; width: 100%; text-align: center; padding: 14px 20px; border-radius: 12px; font-weight: 700; font-size: 1rem; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: var(--white); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: var(--white); }
+
+    .steps-section { max-width: 1140px; margin: 56px auto; padding: 40px 20px; background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); }
+    .section-title { text-align: center; font-size: 1.65rem; font-weight: 800; margin-bottom: 32px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 28px; }
+    .step-item { text-align: center; }
+    .step-number { width: 38px; height: 38px; background: var(--bg-light); color: var(--primary); font-weight: 800; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+
+    .products-section { max-width: 1140px; margin: 56px auto; padding: 0 20px; }
+    .products-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+    .product-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
+    .product-img { width: 100%; height: 210px; object-fit: cover; background: #f4f4f5; }
+    .product-info { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .product-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .product-price { color: var(--primary); font-weight: 800; font-size: 1.1rem; margin-bottom: 12px; }
+    .btn-small { display: block; text-align: center; padding: 10px; border: 1px solid var(--secondary); border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
+    .btn-small:hover { background: var(--secondary); color: var(--white); }
+
+    .trust-banner { background: var(--bg-light); border-top: 1px solid #fecdd3; border-bottom: 1px solid #fecdd3; padding: 36px 20px; margin-top: 56px; }
+    .trust-grid { max-width: 1140px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; text-align: center; }
+    footer { background: var(--secondary); color: #a1a1aa; padding: 36px 20px; text-align: center; font-size: 0.875rem; }
+    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-bottom: 16px; }
+    .admin-link { display: inline-block; margin-top: 14px; font-size: 0.75rem; opacity: 0.6; }
+
+    @media (max-width: 680px) {
+      .burger-btn { display: block; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 62px; left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--border); padding: 16px; }
+      .nav-links.open { display: flex; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .product-img { height: 160px; }
+    }
   </style>
 </head>
 <body>
-  
-  <div class="nav">
-    <a href="/client.html">👤 Se connecter</a>
-    <a href="/videos.html">🎬 Nos Lives</a>
+
+  <div class="announcement-bar">
+    <span class="live-dot"></span>
+    <span>Prochain LIVE ce soir à 20h30 sur TikTok & Instagram — Livraison offerte dès 49 €</span>
   </div>
 
-  <div class="bandeau"><span class="b"></span><span class="w"></span><span class="r"></span></div>
-  <div class="carte">
-    <div class="logo"><span class="bleu">LIVE</span> <span class="rouge">MAKEUP</span></div>
-    <div class="sous-titre">Choisis ton mode d'achat</div>
-
-    <a href="/live.html" class="btn btn-live">
-      🎥 Commande LIVE
-      <small>J'ai reçu un numéro pendant le live</small>
-    </a>
-
-    <a href="/boutique.html" class="btn btn-boutique">
-      🛍️ Boutique
-      <small>Parcourir tous les produits</small>
-    </a>
-  </div>
-
-  <div class="footer">
-    Paiement sécurisé via Stripe
-    <div class="mentions">
-      <a href="/mentions-legales.html">Mentions légales</a> · <a href="/mentions-legales.html#cgv">CGV</a> · <a href="/mentions-legales.html#rgpd">Données personnelles</a>
-      <br>
-      © 2026 Live Makeup — Tous droits réservés
+  <header>
+    <div class="nav-container">
+      <a href="/index.html" class="logo">LIVE <span>MAKEUP</span></a>
+      <button class="burger-btn" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
+      <nav class="nav-links" id="navMenu">
+        <a href="/live.html" class="nav-btn">🎥 Commande LIVE</a>
+        <a href="/boutique.html" class="nav-btn">🛍 Boutique</a>
+        <a href="/admin.html" class="nav-btn nav-btn-outline">🔐 Admin</a>
+      </nav>
     </div>
-    <a href="/admin" class="lien-admin">Espace Administrateur</a>
-  </div>
-</body>
-</html>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="hero-badge">✨ Ventes privées & Conseils beauté en direct</span>
+      <h1>Choisis ton mode d'achat</h1>
+      <p>Tu as réservé un produit pendant notre live ? Entre ton numéro pour finaliser ta commande, ou parcours librement notre catalogue.</p>
+
+      <div class="choice-grid">
+        <div class="choice-card featured">
+          <div>
+            <div class="card-icon">🎥</div>
+            <h2>Commande LIVE</h2>
+            <p>J'ai participé au direct et j'ai reçu un numéro de lot à valider (réservé pendant 2h).</p>
+          </div>
+          <a href="/live.html" class="btn-primary">Saisir mon numéro LIVE →</a>
+        </div>
+
+        <div class="choice-card">
+          <div>
+            <div class="card-icon">🛍</div>
+            <h2>Boutique en ligne</h2>
+            <p>Je souhaite découvrir tous les produits de maquillage disponibles immédiatement en stock.</p>
+          </div>
+          <a href="/boutique.html" class="btn-secondary">Parcourir tous les produits</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-section">
+      <h2 class="section-title">Comment commander pendant un live ?</h2>
+      <div class="steps-grid">
+        <div class="step-item">
+          <div class="step-number">1</div>
+          <h3>Rejoins le direct</h3>
+          <p>Suis nos démonstrations de teintes et nos conseils maquillage en direct sur nos réseaux.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-number">2</div>
+          <h3>Réserve ton article</h3>
+          <p>Commente « Je prends » en direct : nous t'attribuons immédiatement un numéro unique.</p>
+        </div>
+        <div class="step-item">
+          <div class="step-number">3</div>
+          <h3>Valide ton panier ici</h3>
+          <p>Clique sur « Commande LIVE », entre ton numéro et règle en toute sécurité via Stripe.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="products-section">
+      <div class="products-header">
+        <h2>Les indispensables du moment</h2>
+        <a href="/boutique.html" style="color: var(--primary); font-weight: 700;">Tout voir →</a>
+      </div>
+      <div class="products-grid" id="homeProductsGrid"></div>
+    </section>
+
+    <section class="trust-banner">
+      <div class="trust-grid">
