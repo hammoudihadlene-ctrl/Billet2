@@ -32,6 +32,13 @@ const Commande = mongoose.model('Commande', new mongoose.Schema({
   payeLe: Date
 }));
 
+const Client = mongoose.model('Client', new mongoose.Schema({
+  nom: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  motDePasse: { type: String, required: true },
+  dateInscription: { type: Date, default: Date.now }
+}));
+
 // --- MIDDLEWARES ---
 app.use((req, res, next) => {
   if (req.originalUrl === '/webhook') return next();
@@ -52,7 +59,29 @@ function authAdmin(req, res, next) {
 
 app.get('/admin', authAdmin, (req, res) => res.sendFile(__dirname + '/public/admin.html'));
 
-// --- ROUTES PRODUITS (Publiques et Admin) ---
+// --- ROUTES CLIENTS ---
+app.post('/api/client/inscription', async (req, res) => {
+  try {
+    const { nom, email, motDePasse } = req.body;
+    const exist = await Client.findOne({ email });
+    if (exist) return res.status(400).json({ erreur: 'Cet email est déjà utilisé.' });
+    
+    const client = await Client.create({ nom, email, motDePasse });
+    res.json({ success: true, message: 'Compte créé avec succès !', nom: client.nom });
+  } catch (err) { res.status(500).json({ erreur: err.message }); }
+});
+
+app.post('/api/client/connexion', async (req, res) => {
+  try {
+    const { email, motDePasse } = req.body;
+    const client = await Client.findOne({ email, motDePasse });
+    if (!client) return res.status(401).json({ erreur: 'Email ou mot de passe incorrect.' });
+    
+    res.json({ success: true, message: 'Connexion réussie', nom: client.nom });
+  } catch (err) { res.status(500).json({ erreur: err.message }); }
+});
+
+// --- ROUTES PRODUITS ---
 app.get('/api/produits', authAdmin, async (req, res) => {
   try { res.json(await Produit.find({ actif: true })); }
   catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
@@ -65,7 +94,7 @@ app.get('/api/produits-publics', async (req, res) => {
   } catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
 
-// --- ROUTES ADMIN POUR GERER LES PRODUITS ---
+// --- ROUTES ADMIN PRODUITS ---
 app.post('/api/admin/ajouter-produit', authAdmin, async (req, res) => {
   try {
     const { nom, prixCentimes, stock, description, imageUrl } = req.body;
@@ -90,7 +119,7 @@ app.delete('/api/admin/supprimer-produit/:id', authAdmin, async (req, res) => {
   } catch (err) { res.status(500).json({ erreur: err.message }); }
 });
 
-// --- COMMANDES (LIVE & Boutique) ---
+// --- COMMANDES ---
 app.post('/api/creer-commande', authAdmin, async (req, res) => {
   try {
     const { produitId, quantite = 1, clientNom } = req.body;
@@ -110,7 +139,7 @@ app.post('/api/creer-commande', authAdmin, async (req, res) => {
   } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
 
-// --- PAIEMENTS ---
+// --- PAIEMENTS STRIPE ---
 const limitePaiement = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
 
 app.post('/api/creer-paiement', limitePaiement, async (req, res) => {
@@ -181,14 +210,13 @@ app.post('/api/acheter-produit', limitePaiement, async (req, res) => {
   } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur paiement' }); }
 });
 
-// --- WEBHOOK ---
+// --- WEBHOOK STRIPE ---
 app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   const sig = req.headers['stripe-signature'];
   let event;
   try {
     event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
   } catch (err) {
-    console.error('❌ Webhook signature:', err.message);
     return res.status(400).send('Webhook Error: ' + err.message);
   }
 
@@ -212,7 +240,7 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
       commande.statut = 'payee';
       commande.payeLe = new Date();
       await commande.save();
-    } catch (err) { console.error('❌ Webhook:', err); }
+    } catch (err) { console.error(err); }
   }
   res.json({ received: true });
 });
