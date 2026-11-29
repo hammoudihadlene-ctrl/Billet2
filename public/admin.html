@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Espace Administrateur — Live Makeup</title>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f4f4f5; color: #18181b; }
@@ -19,7 +21,7 @@
     .btn-submit { width: 100%; background: #e11d48; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     .product-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; background: #fafafa; }
     .product-left { display: flex; align-items: center; gap: 12px; }
-    .product-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+    .product-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #e4e4e7; }
     .btn-delete { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
@@ -27,7 +29,7 @@
 
   <header>
     <div style="font-weight:800;">LIVE <span style="color:#e11d48;">MAKEUP</span> — Admin</div>
-    <a href="/index.html" style="color:#fff; text-decoration:none; font-size:0.9rem;">← Voir le site</a>
+    <a href="/" style="color:#fff; text-decoration:none; font-size:0.9rem;">← Voir le site</a>
   </header>
 
   <main class="container">
@@ -40,11 +42,11 @@
         </div>
         <div class="form-group">
           <label>Nom du produit *</label>
-          <input type="text" id="name" placeholder="Ex : Gloss Rose Cristal" required>
+          <input type="text" id="nom" placeholder="Ex : Gloss Rose Cristal" required>
         </div>
         <div class="form-group">
           <label>Prix (€) *</label>
-          <input type="number" id="price" step="0.01" placeholder="14.90" required>
+          <input type="number" id="prixEuros" step="0.01" placeholder="14.90" required>
         </div>
         <div class="form-group">
           <label>Mode de vente *</label>
@@ -56,18 +58,14 @@
         </div>
         <div class="form-group" id="lotGroup" style="display:none;">
           <label>Numéro de lot LIVE</label>
-          <input type="text" id="liveNumber" placeholder="Ex : LOT-12">
-        </div>
-        <div class="form-group">
-          <label>Lien de paiement Stripe (Payment Link)</label>
-          <input type="url" id="stripeLink" placeholder="https://stripe.com...">
+          <input type="text" id="numeroLive" placeholder="Ex : LOT-12">
         </div>
         <div class="form-group">
           <label>Stock disponible *</label>
           <input type="number" id="stock" value="1" min="1" required>
         </div>
         <div class="form-group">
-          <label>Photo du produit *</label>
+          <label>Photo du produit (fichier) *</label>
           <input type="file" id="image" accept="image/*" required>
         </div>
         <button type="submit" class="btn-submit">Publier sur le site</button>
@@ -75,35 +73,39 @@
     </section>
 
     <section class="card">
-      <h2>📦 Catalogue en ligne</h2>
+      <h2>📦 Catalogue MongoDB</h2>
       <div id="adminList">Chargement...</div>
     </section>
   </main>
 
   <script>
     async function loadAdminProducts() {
-      const res = await fetch('/api/products');
+      const res = await fetch('/api/produits-publics');
       const products = await res.json();
       const list = document.getElementById('adminList');
 
-      if (products.length === 0) {
-        list.innerHTML = '<p style="color:#71717a;">Aucun produit en ligne.</p>';
+      if (!products.length) {
+        list.innerHTML = '<p style="color:#71717a;">Aucun produit enregistré.</p>';
         return;
       }
 
-      list.innerHTML = products.map(p => `
-        <div class="product-item">
-          <div class="product-left">
-            <img src="${p.image}" class="product-thumb">
-            <div>
-              <strong>${p.name}</strong><br>
-              <span style="font-size:0.85rem; color:#e11d48; font-weight:700;">${p.price.toFixed(2)} €</span>
-              ${p.liveNumber ? `<span style="font-size:0.8rem; background:#fef3c7; padding:2px 6px; border-radius:4px; margin-left:6px;">Lot #${p.liveNumber}</span>` : ''}
+      list.innerHTML = products.map(p => {
+        const prix = (p.prixCentimes / 100).toFixed(2);
+        return `
+          <div class="product-item">
+            <div class="product-left">
+              <img src="${p.imageUrl}" class="product-thumb">
+              <div>
+                <strong>${p.nom}</strong><br>
+                <span style="font-size:0.85rem; color:#e11d48; font-weight:700;">${prix} €</span>
+                <span style="font-size:0.8rem; color:#71717a; margin-left:6px;">Stock: ${p.stock}</span>
+                ${p.numeroLive ? `<span style="font-size:0.8rem; background:#fef3c7; padding:2px 6px; border-radius:4px; margin-left:6px;">Lot #${p.numeroLive}</span>` : ''}
+              </div>
             </div>
+            <button class="btn-delete" onclick="deleteItem('${p._id}')">Supprimer</button>
           </div>
-          <button class="btn-delete" onclick="deleteItem('${p.id}')">Supprimer</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     document.getElementById('addForm').addEventListener('submit', async (e) => {
@@ -113,15 +115,14 @@
       if (!imageFile) return;
 
       const formData = new FormData();
-      formData.append('name', document.getElementById('name').value);
-      formData.append('price', document.getElementById('price').value);
+      formData.append('nom', document.getElementById('nom').value);
+      formData.append('prixEuros', document.getElementById('prixEuros').value);
       formData.append('mode', document.getElementById('mode').value);
-      formData.append('liveNumber', document.getElementById('liveNumber').value);
-      formData.append('stripeLink', document.getElementById('stripeLink').value);
+      formData.append('numeroLive', document.getElementById('numeroLive').value);
       formData.append('stock', document.getElementById('stock').value);
       formData.append('image', imageFile);
 
-      const res = await fetch('/api/products', {
+      const res = await fetch('/api/admin/produits', {
         method: 'POST',
         headers: { 'x-admin-password': pwd },
         body: formData
@@ -129,23 +130,22 @@
 
       if (!res.ok) {
         const err = await res.json();
-        alert(err.error || 'Erreur lors de l’ajout.');
+        alert(err.erreur || 'Erreur lors de l’ajout.');
         return;
       }
 
-      document.getElementById('name').value = '';
-      document.getElementById('price').value = '';
-      document.getElementById('liveNumber').value = '';
-      document.getElementById('stripeLink').value = '';
+      document.getElementById('nom').value = '';
+      document.getElementById('prixEuros').value = '';
+      document.getElementById('numeroLive').value = '';
       document.getElementById('image').value = '';
       loadAdminProducts();
     });
 
     async function deleteItem(id) {
-      const pwd = document.getElementById('adminPwd').value || prompt('Entrez le mot de passe Admin pour supprimer :');
+      const pwd = document.getElementById('adminPwd').value || prompt('Mot de passe Admin :');
       if (!pwd) return;
 
-      const res = await fetch('/api/products/' + id, {
+      const res = await fetch('/api/admin/produits/' + id, {
         method: 'DELETE',
         headers: { 'x-admin-password': pwd }
       });
