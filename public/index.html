@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Makeup — Le maquillage en direct, livré chez vous</title>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #e11d48;
@@ -30,7 +32,7 @@
     .nav-container { max-width: 1140px; margin: 0 auto; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
     .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; }
     .logo span { color: var(--primary); }
-    .nav-links { display: flex; gap: 12px; align-items: center; }
+    .nav-links { display: flex; gap: 10px; align-items: center; }
     .nav-btn { font-size: 0.9rem; font-weight: 600; padding: 8px 14px; border-radius: 99px; transition: 0.2s; }
     .nav-btn:hover { background: var(--bg-light); color: var(--primary); }
     .nav-btn-outline { border: 1px solid var(--border); }
@@ -76,7 +78,7 @@
     .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 18px; margin-bottom: 16px; }
     .admin-link { display: inline-block; margin-top: 14px; font-size: 0.75rem; opacity: 0.6; }
 
-    @media (max-width: 680px) {
+    @media (max-width: 720px) {
       .burger-btn { display: block; }
       .nav-links { display: none; flex-direction: column; position: absolute; top: 62px; left: 0; right: 0; background: var(--white); border-bottom: 1px solid var(--border); padding: 16px; }
       .nav-links.open { display: flex; }
@@ -94,12 +96,13 @@
 
   <header>
     <div class="nav-container">
-      <a href="/index.html" class="logo">LIVE <span>MAKEUP</span></a>
+      <a href="/" class="logo">LIVE <span>MAKEUP</span></a>
       <button class="burger-btn" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
       <nav class="nav-links" id="navMenu">
         <a href="/live.html" class="nav-btn">🎥 Commande LIVE</a>
         <a href="/boutique.html" class="nav-btn">🛍 Boutique</a>
-        <a href="/admin.html" class="nav-btn nav-btn-outline">🔐 Admin</a>
+        <a href="/lives.html" class="nav-btn">🎬 Replays</a>
+        <a href="/compte.html" class="nav-btn nav-btn-outline">👤 Mon Compte</a>
       </nav>
     </div>
   </header>
@@ -160,5 +163,3 @@
       <div class="products-grid" id="homeProductsGrid"></div>
     </section>
 
-    <section class="trust-banner">
-      <div class="trust-grid">
