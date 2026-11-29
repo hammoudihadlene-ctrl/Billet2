@@ -1,239 +1,118 @@
-require('dotenv').config();
 const express = require('express');
-const mongoose = require('mongoose');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-const rateLimit = require('express-rate-limit');
+const fs = require('fs');
+const path = require('path');
+const multer = require('multer');
+const cors = require('cors');
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('✅ MongoDB connecté'))
-  .catch(err => console.error('❌ MongoDB:', err));
+// Mot de passe administrateur (modifiable ici ou dans les variables d'environnement Render)
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Makeup2026!';
 
-const Produit = mongoose.model('Produit', new mongoose.Schema({
-  nom: { type: String, required: true },
-  prixCentimes: { type: Number, required: true },
-  stock: { type: Number, required: true, default: 0 },
-  description: String,
-  imageUrl: String,
-  actif: { type: Boolean, default: true }
-}));
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
-const Commande = mongoose.model('Commande', new mongoose.Schema({
-  numero: { type: String, required: true, unique: true, index: true },
-  produitId: { type: mongoose.Schema.Types.ObjectId, ref: 'Produit', required: true },
-  quantite: { type: Number, required: true, default: 1 },
-  montantCentimes: { type: Number, required: true },
-  statut: { type: String, enum: ['en_attente', 'payee', 'annulee'], default: 'en_attente' },
-  sessionStripeId: String,
-  clientNom: String,
-  creeLe: { type: Date, default: Date.now },
-  payeLe: Date
-}));
+// Création automatique des dossiers de stockage
+const dataDir = path.join(__dirname, 'data');
+const uploadsDir = path.join(__dirname, 'public', 'uploads');
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 
-const Client = mongoose.model('Client', new mongoose.Schema({
-  nom: { type: String, required: true },
-  email: { type: String, required: true, unique: true },
-  motDePasse: { type: String, required: true },
-  dateInscription: { type: Date, default: Date.now }
-}));
+const dbFile = path.join(dataDir, 'products.json');
+if (!fs.existsSync(dbFile)) fs.writeFileSync(dbFile, JSON.stringify([], null, 2));
 
-app.use((req, res, next) => {
-  if (req.originalUrl === '/webhook') return next();
-  express.json()(req, res, next);
-});
-app.use(express.static('public'));
-
-function authAdmin(req, res, next) {
-  const auth = req.headers.authorization;
-  if (!auth || !auth.startsWith('Basic ')) {
-    res.set('WWW-Authenticate', 'Basic realm="Admin"');
-    return res.status(401).send('Authentification requise');
+// Configuration de l'upload d'images
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadsDir),
+  filename: (req, file, cb) => {
+    const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9) + path.extname(file.originalname);
+    cb(null, uniqueName);
   }
-  const [user, pass] = Buffer.from(auth.split(' ')[1], 'base64').toString().split(':');
-  if (user === process.env.ADMIN_USER && pass === process.env.ADMIN_PASS) return next();
-  return res.status(401).send('Identifiants invalides');
+});
+const upload = multer({ storage });
+
+// Lecture et écriture de la base de données JSON
+function readProducts() {
+  try {
+    return JSON.parse(fs.readFileSync(dbFile, 'utf8'));
+  } catch (e) {
+    return [];
+  }
 }
 
-app.get('/admin', authAdmin, (req, res) => res.sendFile(__dirname + '/public/admin.html'));
+function writeProducts(products) {
+  fs.writeFileSync(dbFile, JSON.stringify(products, null, 2));
+}
 
-// --- CLIENTS ---
-app.post('/api/client/inscription', async (req, res) => {
-  try {
-    const { nom, email, motDePasse } = req.body;
-    const exist = await Client.findOne({ email });
-    if (exist) return res.status(400).json({ erreur: 'Cet email est déjà utilisé.' });
-    const client = await Client.create({ nom, email, motDePasse });
-    res.json({ success: true, nom: client.nom });
-  } catch (err) { res.status(500).json({ erreur: err.message }); }
+// Vérification du mot de passe Admin
+function checkAdmin(req, res, next) {
+  const password = req.headers['x-admin-password'];
+  if (password !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: 'Mot de passe administrateur incorrect.' });
+  }
+  next();
+}
+
+// --- ROUTES API ---
+
+// 1. Liste des produits (Public)
+app.get('/api/products', (req, res) => {
+  res.json(readProducts());
 });
 
-app.post('/api/client/connexion', async (req, res) => {
-  try {
-    const { email, motDePasse } = req.body;
-    const client = await Client.findOne({ email, motDePasse });
-    if (!client) return res.status(401).json({ erreur: 'Email ou mot de passe incorrect.' });
-    res.json({ success: true, nom: client.nom });
-  } catch (err) { res.status(500).json({ erreur: err.message }); }
+// 2. Recherche d'un article par numéro LIVE (Public)
+app.get('/api/live/:number', (req, res) => {
+  const code = req.params.number.trim().toUpperCase();
+  const products = readProducts();
+  const found = products.find(p => p.liveNumber && p.liveNumber.toUpperCase() === code && p.stock > 0);
+  if (!found) {
+    return res.status(404).json({ error: 'Numéro de lot introuvable ou déjà vendu.' });
+  }
+  res.json(found);
 });
 
-// --- PRODUITS ---
-app.get('/api/produits', authAdmin, async (req, res) => {
-  try { res.json(await Produit.find({ actif: true })); }
-  catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
-});
-
-app.get('/api/produits-publics', async (req, res) => {
-  try {
-    const produits = await Produit.find({ actif: true }).select('nom prixCentimes stock description imageUrl');
-    res.json(produits);
-  } catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
-});
-
-app.get('/api/produit/:id', async (req, res) => {
-  try {
-    const p = await Produit.findById(req.params.id);
-    if (!p) return res.status(404).json({ erreur: 'Introuvable' });
-    res.json(p);
-  } catch { res.status(500).json({ erreur: 'Erreur' }); }
-});
-
-// --- ADMIN PRODUITS ---
-app.post('/api/admin/ajouter-produit', authAdmin, async (req, res) => {
-  try {
-    const { nom, prixCentimes, stock, description, imageUrl } = req.body;
-    const produit = await Produit.create({ nom, prixCentimes, stock, description, imageUrl, actif: true });
-    res.json(produit);
-  } catch (err) { res.status(500).json({ erreur: err.message }); }
-});
-
-app.post('/api/admin/modifier-produit/:id', authAdmin, async (req, res) => {
-  try {
-    const { nom, prixCentimes, stock, description, imageUrl } = req.body;
-    const produit = await Produit.findByIdAndUpdate(req.params.id, 
-      { nom, prixCentimes, stock, description, imageUrl }, { new: true });
-    res.json(produit);
-  } catch (err) { res.status(500).json({ erreur: err.message }); }
-});
-
-app.delete('/api/admin/supprimer-produit/:id', authAdmin, async (req, res) => {
-  try {
-    await Produit.findByIdAndDelete(req.params.id);
-    res.json({ success: true });
-  } catch (err) { res.status(500).json({ erreur: err.message }); }
-});
-
-// --- COMMANDES LIVE (LIVE-001) ---
-app.post('/api/creer-commande', authAdmin, async (req, res) => {
-  try {
-    const { produitId, quantite = 1, clientNom } = req.body;
-    const produit = await Produit.findById(produitId);
-    if (!produit || !produit.actif) return res.status(404).json({ erreur: 'Produit introuvable' });
-    if (produit.stock < quantite) return res.status(400).json({ erreur: 'Stock insuffisant' });
-
-    const count = await Commande.countDocuments({ numero: /^LIVE-/ });
-    let num = count + 1;
-    if (num > 999) num = 1;
-    const numero = 'LIVE-' + String(num).padStart(3, '0');
-
-    const commande = await Commande.create({
-      numero, produitId: produit._id, quantite,
-      montantCentimes: produit.prixCentimes * quantite, clientNom
-    });
-    res.json({ numeroCommande: commande.numero, montant: commande.montantCentimes / 100 });
-  } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur serveur' }); }
-});
-
-// --- PAIEMENTS ---
-const limitePaiement = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
-
-app.post('/api/creer-paiement', limitePaiement, async (req, res) => {
-  try {
-    const { numeroCommande } = req.body;
-    const commande = await Commande.findOne({ numero: numeroCommande }).populate('produitId');
-    if (!commande) return res.status(404).json({ erreur: 'Numéro inconnu' });
-    if (commande.statut === 'payee') return res.status(400).json({ erreur: 'Déjà payée' });
-    
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      line_items: [{
-        price_data: {
-          currency: 'eur',
-          product_data: { name: commande.produitId.nom },
-          unit_amount: commande.produitId.prixCentimes,
-        },
-        quantity: commande.quantite,
-      }],
-      mode: 'payment',
-      shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] }, // <-- ICI
-      metadata: { numero_commande: commande.numero },
-      success_url: process.env.BASE_URL + '/succes.html?numero=' + commande.numero,
-      cancel_url: process.env.BASE_URL + '/live.html',
-    });
-
-    commande.sessionStripeId = session.id;
-    await commande.save();
-    res.json({ url: session.url });
-  } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur paiement' }); }
-});
-
-app.post('/api/acheter-panier', limitePaiement, async (req, res) => {
-  try {
-    const { panier } = req.body; // Tableau d'articles { produitId, quantite }
-    
-    let line_items = [];
-    for (let item of panier) {
-      const p = await Produit.findById(item.produitId);
-      if (p && p.actif && p.stock >= item.quantite) {
-        line_items.push({
-          price_data: { currency: 'eur', product_data: { name: p.nom }, unit_amount: p.prixCentimes },
-          quantity: item.quantite
-        });
-      }
-    }
-    if(line_items.length === 0) return res.status(400).json({ erreur: 'Panier vide ou stock épuisé' });
-
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      line_items: line_items,
-      mode: 'payment',
-      shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] }, // <-- ICI
-      success_url: process.env.BASE_URL + '/succes.html',
-      cancel_url: process.env.BASE_URL + '/boutique.html',
-    });
-    res.json({ url: session.url });
-  } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur paiement' }); }
-});
-
-// --- WEBHOOK ---
-app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
-  const sig = req.headers['stripe-signature'];
-  let event;
-  try {
-    event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
-  } catch (err) {
-    return res.status(400).send('Webhook Error: ' + err.message);
+// 3. Ajout d'un produit (Admin)
+app.post('/api/products', checkAdmin, upload.single('image'), (req, res) => {
+  const { name, price, mode, liveNumber, stock, stripeLink } = req.body;
+  if (!name || !price || !req.file) {
+    return res.status(400).json({ error: 'Le nom, le prix et la photo sont obligatoires.' });
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object;
-    const numero = session.metadata.numero_commande;
-    try {
-      if(numero) {
-        const commande = await Commande.findOne({ numero }).populate('produitId');
-        if (!commande || commande.statut === 'payee') return res.json({ received: true });
-        const majStock = await Produit.findOneAndUpdate(
-          { _id: commande.produitId._id, stock: { $gte: commande.quantite } },
-          { $inc: { stock: -commande.quantite } }, { new: true }
-        );
-        if (!majStock) { commande.statut = 'annulee'; } 
-        else { commande.statut = 'payee'; commande.payeLe = new Date(); }
-        await commande.save();
-      }
-    } catch (err) { console.error(err); }
-  }
-  res.json({ received: true });
+  const products = readProducts();
+  const newProduct = {
+    id: Date.now().toString(),
+    name: name.trim(),
+    price: parseFloat(price),
+    mode: mode || 'boutique',
+    liveNumber: liveNumber ? liveNumber.trim().toUpperCase() : '',
+    stock: parseInt(stock, 10) || 1,
+    stripeLink: stripeLink ? stripeLink.trim() : '',
+    image: '/uploads/' + req.file.filename
+  };
+
+  products.unshift(newProduct);
+  writeProducts(products);
+  res.status(201).json(newProduct);
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('🚀 Serveur sur le port ' + PORT))
+// 4. Suppression d'un produit (Admin)
+app.delete('/api/products/:id', checkAdmin, (req, res) => {
+  let products = readProducts();
+  const target = products.find(p => p.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Produit introuvable.' });
+
+  const imgPath = path.join(__dirname, 'public', target.image);
+  if (fs.existsSync(imgPath)) {
+    fs.unlinkSync(imgPath);
+  }
+
+  products = products.filter(p => p.id !== req.params.id);
+  writeProducts(products);
+  res.json({ success: true });
+});
+
+app.listen(PORT, () => {
+  console.log(`Serveur Live Makeup actif sur le port ${PORT}`);
+});
