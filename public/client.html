@@ -12,27 +12,84 @@
     button { width:100%; padding:14px; background:#0055A4; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:10px; }
     .btn-inscription { background:#EF4135; }
     .retour { display:inline-block; margin-top:20px; color:#0055A4; text-decoration:none; font-weight:bold; }
+    .message { margin-top: 15px; font-weight: bold; font-size: 14px; display: none; }
+    .succes { color: green; }
+    .erreur { color: red; }
   </style>
 </head>
 <body>
   <div class="carte">
     <h1>Mon Compte</h1>
     
-    <h3>Se connecter</h3>
-    <input type="email" placeholder="Votre email">
-    <input type="password" placeholder="Votre mot de passe">
-    <button>Se connecter</button>
+    <div id="section-connexion">
+      <h3>Se connecter</h3>
+      <input type="email" id="login-email" placeholder="Votre email">
+      <input type="password" id="login-pass" placeholder="Votre mot de passe">
+      <button onclick="connexion()">Se connecter</button>
+      <div id="msg-login" class="message"></div>
+    </div>
 
-    <br><br><hr style="border:0; border-top:1px solid #eee;"><br>
+    <br><hr style="border:0; border-top:1px solid #eee;"><br>
 
-    <h3>Créer un compte</h3>
-    <input type="text" placeholder="Votre prénom">
-    <input type="email" placeholder="Votre email">
-    <input type="password" placeholder="Créer un mot de passe">
-    <button class="btn-inscription">Créer mon compte</button>
+    <div id="section-inscription">
+      <h3>Créer un compte</h3>
+      <input type="text" id="reg-nom" placeholder="Votre prénom">
+      <input type="email" id="reg-email" placeholder="Votre email">
+      <input type="password" id="reg-pass" placeholder="Créer un mot de passe">
+      <button class="btn-inscription" onclick="inscription()">Créer mon compte</button>
+      <div id="msg-reg" class="message"></div>
+    </div>
 
     <br>
     <a href="/" class="retour">← Retour à l'accueil</a>
   </div>
+
+  <script>
+    function afficherMessage(id, texte, estSucces) {
+      const div = document.getElementById(id);
+      div.textContent = texte;
+      div.className = 'message ' + (estSucces ? 'succes' : 'erreur');
+      div.style.display = 'block';
+    }
+
+    async function inscription() {
+      const nom = document.getElementById('reg-nom').value;
+      const email = document.getElementById('reg-email').value;
+      const pass = document.getElementById('reg-pass').value;
+      
+      if(!nom || !email || !pass) { afficherMessage('msg-reg', 'Remplis tous les champs.', false); return; }
+
+      try {
+        const r = await fetch('/api/client/inscription', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ nom, email, motDePasse: pass })
+        });
+        const d = await r.json();
+        if(!r.ok) throw new Error(d.erreur);
+        
+        afficherMessage('msg-reg', 'Compte créé ! Vous pouvez vous connecter.', true);
+        document.getElementById('reg-nom').value = ''; document.getElementById('reg-email').value = ''; document.getElementById('reg-pass').value = '';
+      } catch (e) { afficherMessage('msg-reg', e.message, false); }
+    }
+
+    async function connexion() {
+      const email = document.getElementById('login-email').value;
+      const pass = document.getElementById('login-pass').value;
+      
+      if(!email || !pass) { afficherMessage('msg-login', 'Remplis tous les champs.', false); return; }
+
+      try {
+        const r = await fetch('/api/client/connexion', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ email, motDePasse: pass })
+        });
+        const d = await r.json();
+        if(!r.ok) throw new Error(d.erreur);
+        
+        afficherMessage('msg-login', 'Bienvenue ' + d.nom + ' ! Connexion réussie.', true);
+        document.getElementById('section-connexion').innerHTML = `<h3 style="color:green">Bienvenue ${d.nom} !</h3><p>Vous êtes connecté.</p>`;
+      } catch (e) { afficherMessage('msg-login', e.message, false); }
+    }
+  </script>
 </body>
 </html>
