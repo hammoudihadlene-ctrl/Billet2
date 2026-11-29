@@ -10,11 +10,13 @@ mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('✅ MongoDB connecté'))
   .catch(err => console.error('❌ MongoDB:', err));
 
+// --- MODÈLES ---
 const Produit = mongoose.model('Produit', new mongoose.Schema({
   nom: { type: String, required: true },
   prixCentimes: { type: Number, required: true },
   stock: { type: Number, required: true, default: 0 },
-  referenceCPNP: String,
+  description: String,
+  imageUrl: String,
   actif: { type: Boolean, default: true }
 }));
 
@@ -30,6 +32,7 @@ const Commande = mongoose.model('Commande', new mongoose.Schema({
   payeLe: Date
 }));
 
+// --- MIDDLEWARES ---
 app.use((req, res, next) => {
   if (req.originalUrl === '/webhook') return next();
   express.json()(req, res, next);
@@ -49,25 +52,45 @@ function authAdmin(req, res, next) {
 
 app.get('/admin', authAdmin, (req, res) => res.sendFile(__dirname + '/public/admin.html'));
 
+// --- ROUTES PRODUITS (Publiques et Admin) ---
 app.get('/api/produits', authAdmin, async (req, res) => {
   try { res.json(await Produit.find({ actif: true })); }
   catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
 
-app.post('/api/produits', authAdmin, async (req, res) => {
-  try {
-    const { nom, prixCentimes, stock, referenceCPNP } = req.body;
-    res.json(await Produit.create({ nom, prixCentimes, stock, referenceCPNP }));
-  } catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
-});
-
 app.get('/api/produits-publics', async (req, res) => {
   try {
-    const produits = await Produit.find({ actif: true }).select('nom prixCentimes stock').limit(1000);
+    const produits = await Produit.find({ actif: true }).select('nom prixCentimes stock description imageUrl');
     res.json(produits);
   } catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
 
+// --- ROUTES ADMIN POUR GERER LES PRODUITS ---
+app.post('/api/admin/ajouter-produit', authAdmin, async (req, res) => {
+  try {
+    const { nom, prixCentimes, stock, description, imageUrl } = req.body;
+    const produit = await Produit.create({ nom, prixCentimes, stock, description, imageUrl, actif: true });
+    res.json(produit);
+  } catch (err) { res.status(500).json({ erreur: err.message }); }
+});
+
+app.post('/api/admin/modifier-produit/:id', authAdmin, async (req, res) => {
+  try {
+    const { nom, prixCentimes, stock, description, imageUrl } = req.body;
+    const produit = await Produit.findByIdAndUpdate(req.params.id, 
+      { nom, prixCentimes, stock, description, imageUrl }, { new: true });
+    res.json(produit);
+  } catch (err) { res.status(500).json({ erreur: err.message }); }
+});
+
+app.delete('/api/admin/supprimer-produit/:id', authAdmin, async (req, res) => {
+  try {
+    await Produit.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ erreur: err.message }); }
+});
+
+// --- COMMANDES (LIVE & Boutique) ---
 app.post('/api/creer-commande', authAdmin, async (req, res) => {
   try {
     const { produitId, quantite = 1, clientNom } = req.body;
@@ -87,6 +110,7 @@ app.post('/api/creer-commande', authAdmin, async (req, res) => {
   } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
 
+// --- PAIEMENTS ---
 const limitePaiement = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
 
 app.post('/api/creer-paiement', limitePaiement, async (req, res) => {
@@ -157,6 +181,7 @@ app.post('/api/acheter-produit', limitePaiement, async (req, res) => {
   } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur paiement' }); }
 });
 
+// --- WEBHOOK ---
 app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   const sig = req.headers['stripe-signature'];
   let event;
@@ -187,7 +212,6 @@ app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res)
       commande.statut = 'payee';
       commande.payeLe = new Date();
       await commande.save();
-      console.log('✅ Commande ' + numero + ' payée. Stock restant: ' + majStock.stock);
     } catch (err) { console.error('❌ Webhook:', err); }
   }
   res.json({ received: true });
