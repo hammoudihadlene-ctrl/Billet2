@@ -3,64 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Commande LIVE — Live Makeup</title>
+  <title>Valider ma Commande LIVE — Live Makeup</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bleu:#0055A4; --blanc:#FFFFFF; --rouge:#EF4135; --gris:#F4F6F8; --texte:#1a1a1a; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--gris); min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; color:var(--texte); }
-    .bandeau { display:flex; height:6px; width:100%; max-width:420px; border-radius:6px 6px 0 0; overflow:hidden; }
-    .bandeau span { flex:1; }
-    .bandeau .b { background:var(--bleu); }
-    .bandeau .w { background:var(--blanc); border-top:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; }
-    .bandeau .r { background:var(--rouge); }
-    .carte { background:var(--blanc); width:100%; max-width:420px; border-radius:0 0 16px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:40px 30px; text-align:center; }
-    .logo { font-size:22px; font-weight:700; letter-spacing:1px; margin-bottom:8px; }
-    .logo .bleu { color:var(--bleu); }
-    .logo .rouge { color:var(--rouge); }
-    .sous-titre { color:#666; font-size:14px; margin-bottom:30px; }
-    label { display:block; text-align:left; font-size:13px; font-weight:600; color:#444; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.5px; }
-    input[type="text"] { width:100%; padding:14px 16px; font-size:16px; border:2px solid #e0e0e0; border-radius:10px; outline:none; text-align:center; letter-spacing:1px; font-family:monospace; }
-    input[type="text"]:focus { border-color:var(--bleu); }
-    button { width:100%; margin-top:20px; padding:16px; font-size:16px; font-weight:600; color:var(--blanc); background:var(--rouge); border:none; border-radius:10px; cursor:pointer; }
-    button:active { transform:scale(0.98); }
-    button:disabled { background:#aaa; cursor:not-allowed; }
-    #message { margin-top:18px; font-size:14px; font-weight:600; color:var(--rouge); min-height:20px; }
-    .retour { display:inline-block; margin-top:24px; font-size:13px; color:var(--bleu); text-decoration:none; }
-    .mentions { margin-top:16px; padding-top:16px; border-top:1px solid #eee; font-size:11px; color:#aaa; line-height:1.5; }
-    .mentions a { color:var(--bleu); text-decoration:none; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fafafa; color: #18181b; margin: 0; padding: 20px; }
+    .container { max-width: 480px; margin: 40px auto; background: #fff; padding: 28px; border-radius: 16px; border: 1px solid #e4e4e7; text-align: center; }
+    h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+    p { color: #52525b; font-size: 0.95rem; margin-bottom: 24px; }
+    input { width: 100%; padding: 14px; font-size: 1.2rem; text-align: center; font-weight: 700; text-transform: uppercase; border: 2px solid #e4e4e7; border-radius: 12px; margin-bottom: 14px; box-sizing: border-box; }
+    input:focus { outline: none; border-color: #e11d48; }
+    button { width: 100%; background: #e11d48; color: #fff; border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #be123c; }
+    .result-card { margin-top: 24px; padding: 16px; border: 1px solid #fecdd3; background: #fff1f2; border-radius: 12px; display: none; text-align: left; }
+    .result-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+    .back { display: inline-block; margin-top: 20px; color: #52525b; text-decoration: none; font-size: 0.9rem; }
   </style>
 </head>
 <body>
-  <div class="bandeau"><span class="b"></span><span class="w"></span><span class="r"></span></div>
-  <div class="carte">
-    <div class="logo"><span class="bleu">LIVE</span> <span class="rouge">MAKEUP</span></div>
-    <div class="sous-titre">Paiement de ta commande LIVE</div>
-    <label for="numero">Numéro de commande</label>
-    <input type="text" id="numero" placeholder="CMD-20261127-001" autocomplete="off">
-    <button id="btn" onclick="payer()">Régler ma commande</button>
-    <div id="message"></div>
-    <a href="/" class="retour">← Retour à l'accueil</a>
-    <div class="mentions">
-      Paiement sécurisé via Stripe · <a href="/mentions-legales.html">Mentions légales</a>
-      <br>© 2026 Live Makeup
+  <div class="container">
+    <h1>🎥 Commande LIVE</h1>
+    <p>Entre le numéro de lot qui t'a été attribué pendant le direct.</p>
+    <input type="text" id="lotInput" placeholder="Ex : LOT-12">
+    <button onclick="searchLot()">Rechercher mon article</button>
+
+    <div id="errorMsg" style="color:#dc2626; font-weight:600; margin-top:14px;"></div>
+
+    <div class="result-card" id="resultCard">
+      <img id="resImg" src="" alt="Produit">
+      <h2 id="resName" style="font-size:1.2rem; margin:0 0 4px;"></h2>
+      <div id="resPrice" style="font-size:1.25rem; font-weight:800; color:#e11d48; margin-bottom:14px;"></div>
+      <a id="resPayBtn" href="#" style="display:block; text-align:center; background:#18181b; color:#fff; padding:14px; border-radius:10px; text-decoration:none; font-weight:700;">Payer maintenant via Stripe →</a>
     </div>
+
+    <a href="/index.html" class="back">← Retour à l'accueil</a>
   </div>
+
   <script>
-    async function payer() {
-      const numero = document.getElementById('numero').value.trim();
-      const msg = document.getElementById('message');
-      const btn = document.getElementById('btn');
-      msg.textContent = '';
-      if (!numero) { msg.textContent = 'Entre ton numéro de commande.'; return; }
-      btn.disabled = true; btn.textContent = 'Vérification…';
+    async function searchLot() {
+      const code = document.getElementById('lotInput').value.trim();
+      const errDiv = document.getElementById('errorMsg');
+      const card = document.getElementById('resultCard');
+      errDiv.textContent = '';
+      card.style.display = 'none';
+
+      if (!code) return;
+
       try {
-        const r = await fetch('/api/creer-paiement', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ numeroCommande: numero }) });
-        const d = await r.json();
-        if (!r.ok) { msg.textContent = d.erreur || 'Numéro introuvable.'; btn.disabled=false; btn.textContent='Régler ma commande'; return; }
-        window.location.href = d.url;
+        const res = await fetch('/api/live/' + encodeURIComponent(code));
+        const data = await res.json();
+
+        if (!res.ok) {
+          errDiv.textContent = data.error || 'Numéro introuvable.';
+          return;
+        }
+
+        document.getElementById('resImg').src = data.image;
+        document.getElementById('resName').textContent = data.name;
+        document.getElementById('resPrice').textContent = data.price.toFixed(2) + ' €';
+        document.getElementById('resPayBtn').href = data.stripeLink || '/boutique.html';
+        card.style.display = 'block';
       } catch (e) {
-        msg.textContent = 'Erreur de connexion. Réessaie.';
-        btn.disabled=false; btn.textContent='Régler ma commande';
+        errDiv.textContent = 'Erreur de connexion au serveur.';
       }
     }
   </script>
