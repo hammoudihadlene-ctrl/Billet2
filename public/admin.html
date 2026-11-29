@@ -3,222 +3,161 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin — Live Makeup</title>
+  <title>Espace Administrateur — Live Makeup</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bleu:#0055A4; --blanc:#FFFFFF; --rouge:#EF4135; --gris:#F4F6F8; --texte:#1a1a1a; --vert:#2e7d32; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--gris); color:var(--texte); padding:20px; max-width:800px; margin:0 auto; }
-    .bandeau { display:flex; height:6px; border-radius:6px; overflow:hidden; margin-bottom:20px; }
-    .bandeau span { flex:1; }
-    .bandeau .b { background:var(--bleu); }
-    .bandeau .w { background:var(--blanc); border-top:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; }
-    .bandeau .r { background:var(--rouge); }
-    h1 { font-size:22px; margin-bottom:20px; }
-    h1 .bleu { color:var(--bleu); }
-    h1 .rouge { color:var(--rouge); }
-    
-    .onglets { display:flex; gap:10px; margin-bottom:20px; }
-    .onglet { flex:1; padding:12px; text-align:center; background:#e0e0e0; border-radius:8px; cursor:pointer; font-weight:600; color:#555; }
-    .onglet.actif { background:var(--bleu); color:var(--blanc); }
-    .contenu-onglet { display:none; }
-    .contenu-onglet.actif { display:block; }
-
-    .carte { background:var(--blanc); border-radius:12px; padding:20px; box-shadow:0 2px 8px rgba(0,0,0,0.05); margin-bottom:20px; }
-    label { display:block; font-size:12px; font-weight:700; color:#555; margin-top:14px; margin-bottom:6px; text-transform:uppercase; }
-    input, textarea, select { width:100%; padding:12px; font-size:16px; border:2px solid #e0e0e0; border-radius:8px; outline:none; }
-    input:focus, textarea:focus { border-color:var(--bleu); }
-    button { width:100%; margin-top:20px; padding:14px; font-size:16px; font-weight:600; color:var(--blanc); background:var(--bleu); border:none; border-radius:8px; cursor:pointer; }
-    button:active { transform:scale(0.98); }
-    
-    .liste-produits { margin-top:20px; }
-    .produit-item { display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:1px solid #eee; }
-    .produit-item .infos { flex:1; }
-    .produit-item .nom { font-weight:600; font-size:15px; }
-    .produit-item .prix { color:var(--bleu); font-weight:700; }
-    .produit-item .actions { display:flex; gap:10px; }
-    .produit-item button { width:auto; margin:0; padding:8px 12px; font-size:12px; }
-    .produit-item .btn-modif { background:var(--bleu); }
-    .produit-item .btn-suppr { background:var(--rouge); }
-    
-    .msg-erreur { color: var(--rouge); font-size: 14px; margin-top: 10px; }
-    .msg-succes { color: var(--vert); font-size: 14px; margin-top: 10px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f4f4f5; color: #18181b; }
+    header { background: #18181b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .container { max-width: 1100px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
+    @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
+    .card { background: #fff; border-radius: 14px; border: 1px solid #e4e4e7; padding: 22px; }
+    h2 { font-size: 1.2rem; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #e4e4e7; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #e4e4e7; border-radius: 8px; font-family: inherit; }
+    .btn-submit { width: 100%; background: #e11d48; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    .product-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; background: #fafafa; }
+    .product-left { display: flex; align-items: center; gap: 12px; }
+    .product-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+    .btn-delete { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="bandeau"><span class="b"></span><span class="w"></span><span class="r"></span></div>
-  <h1><span class="bleu">ADMIN</span> <span class="rouge">LIVE</span></h1>
 
-  <div class="onglets">
-    <div class="onglet actif" onclick="changerOnglet('live')">Commandes LIVE</div>
-    <div class="onglet" onclick="changerOnglet('produits')">Gestion Produits</div>
-  </div>
+  <header>
+    <div style="font-weight:800;">LIVE <span style="color:#e11d48;">MAKEUP</span> — Admin</div>
+    <a href="/index.html" style="color:#fff; text-decoration:none; font-size:0.9rem;">← Voir le site</a>
+  </header>
 
-  <!-- ONGLET 1 : COMMANDES LIVE -->
-  <div id="onglet-live" class="contenu-onglet actif">
-    <div class="carte">
-      <label for="nomProduit">Produit (pour la commande)</label>
-      <select id="produitId">
-        <option value="">Chargement des produits...</option>
-      </select>
-      <label for="quantite">Quantité</label>
-      <input type="number" id="quantite" value="1" min="1">
-      <button onclick="creerCommande()">Générer le numéro de commande</button>
-      <div id="resultatCommande" class="msg-succes" style="display:none; font-size:18px; font-weight:bold; text-align:center; margin-top:20px;"></div>
-    </div>
-  </div>
+  <main class="container">
+    <section class="card">
+      <h2>➕ Ajouter un produit</h2>
+      <form id="addForm">
+        <div class="form-group">
+          <label>Mot de passe Admin *</label>
+          <input type="password" id="adminPwd" placeholder="Par défaut : Makeup2026!" required>
+        </div>
+        <div class="form-group">
+          <label>Nom du produit *</label>
+          <input type="text" id="name" placeholder="Ex : Gloss Rose Cristal" required>
+        </div>
+        <div class="form-group">
+          <label>Prix (€) *</label>
+          <input type="number" id="price" step="0.01" placeholder="14.90" required>
+        </div>
+        <div class="form-group">
+          <label>Mode de vente *</label>
+          <select id="mode" onchange="document.getElementById('lotGroup').style.display = this.value !== 'boutique' ? 'block' : 'none'">
+            <option value="boutique">🛍 Boutique classique</option>
+            <option value="live">🎥 Lot exclusif LIVE</option>
+            <option value="both">✨ Les deux (Live + Boutique)</option>
+          </select>
+        </div>
+        <div class="form-group" id="lotGroup" style="display:none;">
+          <label>Numéro de lot LIVE</label>
+          <input type="text" id="liveNumber" placeholder="Ex : LOT-12">
+        </div>
+        <div class="form-group">
+          <label>Lien de paiement Stripe (Payment Link)</label>
+          <input type="url" id="stripeLink" placeholder="https://stripe.com...">
+        </div>
+        <div class="form-group">
+          <label>Stock disponible *</label>
+          <input type="number" id="stock" value="1" min="1" required>
+        </div>
+        <div class="form-group">
+          <label>Photo du produit *</label>
+          <input type="file" id="image" accept="image/*" required>
+        </div>
+        <button type="submit" class="btn-submit">Publier sur le site</button>
+      </form>
+    </section>
 
-  <!-- ONGLET 2 : GESTION DES PRODUITS -->
-  <div id="onglet-produits" class="contenu-onglet">
-    <div class="carte">
-      <h2 id="titreFormulaire">Ajouter un produit</h2>
-      <input type="hidden" id="editId">
-      <label for="nom">Nom du produit</label>
-      <input type="text" id="nom" placeholder="Ex: Palette Nude">
-      <label for="prix">Prix (en euros)</label>
-      <input type="number" id="prix" placeholder="29.90" step="0.01">
-      <label for="stock">Stock</label>
-      <input type="number" id="stock" placeholder="10" min="0">
-      <label for="imageUrl">Photo URL (optionnel)</label>
-      <input type="text" id="imageUrl" placeholder="https://...">
-      <label for="description">Description</label>
-      <textarea id="description" rows="3" placeholder="Description du produit..."></textarea>
-      <button onclick="sauvegarderProduit()" id="btnSauvegarder">Ajouter le produit</button>
-      <div id="messageProduit" style="display:none; margin-top:15px; text-align:center; font-weight:bold;"></div>
-    </div>
-
-    <div class="carte">
-      <h2>Liste des produits</h2>
-      <div class="liste-produits" id="listeProduits">
-        <p>Chargement...</p>
-      </div>
-    </div>
-  </div>
+    <section class="card">
+      <h2>📦 Catalogue en ligne</h2>
+      <div id="adminList">Chargement...</div>
+    </section>
+  </main>
 
   <script>
-    function changerOnglet(nom) {
-      document.querySelectorAll('.onglet').forEach(el => el.classList.remove('actif'));
-      document.querySelectorAll('.contenu-onglet').forEach(el => el.classList.remove('actif'));
-      
-      if (nom === 'live') {
-        document.querySelectorAll('.onglet')[0].classList.add('actif');
-        document.getElementById('onglet-live').classList.add('actif');
-      } else {
-        document.querySelectorAll('.onglet')[1].classList.add('actif');
-        document.getElementById('onglet-produits').classList.add('actif');
-        chargerProduitsAdmin();
+    async function loadAdminProducts() {
+      const res = await fetch('/api/products');
+      const products = await res.json();
+      const list = document.getElementById('adminList');
+
+      if (products.length === 0) {
+        list.innerHTML = '<p style="color:#71717a;">Aucun produit en ligne.</p>';
+        return;
       }
-    }
 
-    async function chargerProduitsSelect() {
-      try {
-        const r = await fetch('/api/produits');
-        const produits = await r.json();
-        const select = document.getElementById('produitId');
-        select.innerHTML = produits.map(p => `<option value="${p._id}">${p.nom} - ${(p.prixCentimes/100).toFixed(2)}€</option>`).join('');
-      } catch (e) { console.error(e); }
-    }
-
-    async function creerCommande() {
-      const produitId = document.getElementById('produitId').value;
-      const quantite = parseInt(document.getElementById('quantite').value);
-      const div = document.getElementById('resultatCommande');
-      if (!produitId) { div.style.color = 'red'; div.textContent = 'Sélectionne un produit.'; div.style.display = 'block'; return; }
-      
-      try {
-        const r = await fetch('/api/creer-commande', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ produitId, quantite }) });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.erreur);
-        div.style.color = 'var(--vert)';
-        div.innerHTML = `Numéro à envoyer : <br>${d.numeroCommande}<br>Montant : ${d.montant} €`;
-        div.style.display = 'block';
-      } catch (e) { div.style.color = 'red'; div.textContent = 'Erreur : ' + e.message; div.style.display = 'block'; }
-    }
-
-    async function chargerProduitsAdmin() {
-      try {
-        const r = await fetch('/api/produits');
-        const produits = await r.json();
-        const container = document.getElementById('listeProduits');
-        if (!produits.length) { container.innerHTML = '<p>Aucun produit.</p>'; return; }
-        
-        container.innerHTML = produits.map(p => `
-          <div class="produit-item">
-            <div class="infos">
-              <div class="nom">${p.nom}</div>
-              <div class="prix">${(p.prixCentimes/100).toFixed(2)} € (Stock: ${p.stock})</div>
-            </div>
-            <div class="actions">
-              <button class="btn-modif" onclick="preparerModif('${p._id}', '${p.nom}', ${p.prixCentimes}, ${p.stock}, '${p.description || ''}', '${p.imageUrl || ''}')">Modifier</button>
-              <button class="btn-suppr" onclick="supprimerProduit('${p._id}')">Supprimer</button>
+      list.innerHTML = products.map(p => `
+        <div class="product-item">
+          <div class="product-left">
+            <img src="${p.image}" class="product-thumb">
+            <div>
+              <strong>${p.name}</strong><br>
+              <span style="font-size:0.85rem; color:#e11d48; font-weight:700;">${p.price.toFixed(2)} €</span>
+              ${p.liveNumber ? `<span style="font-size:0.8rem; background:#fef3c7; padding:2px 6px; border-radius:4px; margin-left:6px;">Lot #${p.liveNumber}</span>` : ''}
             </div>
           </div>
-        `).join('');
-      } catch (e) { console.error(e); }
+          <button class="btn-delete" onclick="deleteItem('${p.id}')">Supprimer</button>
+        </div>
+      `).join('');
     }
 
-    async function sauvegarderProduit() {
-      const id = document.getElementById('editId').value;
-      const nom = document.getElementById('nom').value;
-      const prix = parseFloat(document.getElementById('prix').value);
-      const stock = parseInt(document.getElementById('stock').value);
-      const imageUrl = document.getElementById('imageUrl').value;
-      const description = document.getElementById('description').value;
-      const msg = document.getElementById('messageProduit');
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById('adminPwd').value;
+      const imageFile = document.getElementById('image').files;
+      if (!imageFile) return;
 
-      if (!nom || isNaN(prix) || isNaN(stock)) {
-        msg.style.color = 'red'; msg.textContent = 'Remplis tous les champs correctement.'; msg.style.display = 'block'; return;
+      const formData = new FormData();
+      formData.append('name', document.getElementById('name').value);
+      formData.append('price', document.getElementById('price').value);
+      formData.append('mode', document.getElementById('mode').value);
+      formData.append('liveNumber', document.getElementById('liveNumber').value);
+      formData.append('stripeLink', document.getElementById('stripeLink').value);
+      formData.append('stock', document.getElementById('stock').value);
+      formData.append('image', imageFile);
+
+      const res = await fetch('/api/products', {
+        method: 'POST',
+        headers: { 'x-admin-password': pwd },
+        body: formData
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || 'Erreur lors de l’ajout.');
+        return;
       }
 
-      const data = { nom, prixCentimes: Math.round(prix * 100), stock, description, imageUrl };
-      const url = id ? `/api/admin/modifier-produit/${id}` : '/api/admin/ajouter-produit';
-      const method = 'POST';
+      document.getElementById('name').value = '';
+      document.getElementById('price').value = '';
+      document.getElementById('liveNumber').value = '';
+      document.getElementById('stripeLink').value = '';
+      document.getElementById('image').value = '';
+      loadAdminProducts();
+    });
 
-      try {
-        const r = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
-        if (!r.ok) throw new Error('Erreur serveur');
-        
-        msg.style.color = 'var(--vert)'; msg.textContent = id ? 'Produit modifié !' : 'Produit ajouté !'; msg.style.display = 'block';
-        resetForm();
-        chargerProduitsAdmin();
-        chargerProduitsSelect();
-        setTimeout(() => { msg.style.display = 'none'; }, 3000);
-      } catch (e) { msg.style.color = 'red'; msg.textContent = e.message; msg.style.display = 'block'; }
+    async function deleteItem(id) {
+      const pwd = document.getElementById('adminPwd').value || prompt('Entrez le mot de passe Admin pour supprimer :');
+      if (!pwd) return;
+
+      const res = await fetch('/api/products/' + id, {
+        method: 'DELETE',
+        headers: { 'x-admin-password': pwd }
+      });
+
+      if (!res.ok) {
+        alert('Mot de passe incorrect.');
+        return;
+      }
+      loadAdminProducts();
     }
 
-    function preparerModif(id, nom, prixCentimes, stock, desc, img) {
-      document.getElementById('editId').value = id;
-      document.getElementById('nom').value = nom;
-      document.getElementById('prix').value = prixCentimes / 100;
-      document.getElementById('stock').value = stock;
-      document.getElementById('description').value = desc;
-      document.getElementById('imageUrl').value = img;
-      document.getElementById('titreFormulaire').textContent = 'Modifier le produit';
-      document.getElementById('btnSauvegarder').textContent = 'Enregistrer les modifications';
-      window.scrollTo(0, 0);
-    }
-
-    async function supprimerProduit(id) {
-      if (!confirm('Es-tu sûr de vouloir supprimer ce produit ?')) return;
-      try {
-        const r = await fetch(`/api/admin/supprimer-produit/${id}`, { method: 'DELETE' });
-        if (!r.ok) throw new Error('Erreur');
-        chargerProduitsAdmin();
-        chargerProduitsSelect();
-      } catch (e) { alert('Erreur lors de la suppression.'); }
-    }
-
-    function resetForm() {
-      document.getElementById('editId').value = '';
-      document.getElementById('nom').value = '';
-      document.getElementById('prix').value = '';
-      document.getElementById('stock').value = '';
-      document.getElementById('description').value = '';
-      document.getElementById('imageUrl').value = '';
-      document.getElementById('titreFormulaire').textContent = 'Ajouter un produit';
-      document.getElementById('btnSauvegarder').textContent = 'Ajouter le produit';
-    }
-
-    chargerProduitsSelect();
+    loadAdminProducts();
   </script>
 </body>
 </html>
