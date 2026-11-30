@@ -3,92 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Détail Produit — Live Makeup</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root { --primary: #e11d48; --primary-hover: #be123c; --secondary: #18181b; --bg: #fafafa; --border: #e4e4e7; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--secondary); line-height: 1.5; }
-    
-    header { background: #fff; padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
-    .brand-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-    .brand-icon { width: 34px; height: 34px; background: linear-gradient(135deg, #e11d48, #fb7185); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; }
-    .brand-title { font-size: 1.2rem; font-weight: 800; color: var(--secondary); }
-    .brand-title span { color: var(--primary); }
-
-    .container { max-width: 720px; margin: 32px auto; padding: 0 20px; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
-    @media (max-width: 650px) { .card { grid-template-columns: 1fr; padding: 20px; } }
-    
-    .card img { width: 100%; height: 280px; object-fit: cover; border-radius: 12px; background: #fff1f2; display: block; }
-    .prix { font-size: 1.6rem; font-weight: 800; color: var(--primary); margin: 8px 0; }
-    .stock { font-size: 0.85rem; color: #71717a; margin-bottom: 14px; font-weight: 600; }
-    .desc { font-size: 0.95rem; color: #3f3f46; margin-bottom: 20px; }
-    
-    .btn { width: 100%; background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit; transition: background 0.2s; }
-    .btn:hover { background: var(--primary-hover); }
-    .btn:disabled { background: #d4d4d8; cursor: not-allowed; }
-    
-    .hygiene-note { margin-top: 16px; font-size: 0.82rem; color: #52525b; background: #fff1f2; border: 1px solid #fecdd3; padding: 12px; border-radius: 10px; }
-  </style>
+  <title>Produit — Live Makeup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header>
-    <a href="/index.html" class="brand-logo">
-      <div class="brand-icon">💄</div>
-      <span class="brand-title">LIVE <span>MAKEUP</span></span>
-    </a>
-    <a href="/boutique.html" style="text-decoration:none; color:#52525b; font-weight:600;">← Boutique</a>
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo"><div class="brand-icon">💄</div><span class="brand-name">LIVE <span>MAKEUP</span></span></a>
+      <a href="/boutique.html" class="nav-btn">← Boutique</a>
+    </div>
   </header>
-
-  <div class="container">
-    <div class="card" id="ficheProduit">Chargement du produit...</div>
-  </div>
-
+  <main class="container" style="max-width:600px;">
+    <div id="ficheProduit" class="card" style="text-align:center;">
+      <p>Chargement...</p>
+    </div>
+  </main>
+  <script src="/app.js"></script>
   <script>
-    const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23fff1f2'/><text x='50%25' y='48%25' font-size='64' text-anchor='middle' dominant-baseline='middle'>💄</text><text x='50%25' y='64%25' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23e11d48' text-anchor='middle'>LIVE MAKEUP</text></svg>";
-
-    async function chargerProduit() {
+    async function charger() {
       const id = new URLSearchParams(window.location.search).get('id');
-      if (!id) { document.getElementById('ficheProduit').innerHTML = "<p>Produit introuvable.</p>"; return; }
-
+      if(!id) { document.getElementById('ficheProduit').innerHTML = "<p>Produit introuvable.</p>"; return; }
       try {
         const r = await fetch('/api/produit/' + id);
-        if (!r.ok) throw new Error();
         const p = await r.json();
-
-        const prix = (p.prixCentimes / 100).toFixed(2).replace('.', ',');
-        const desc = p.description || "Produit cosmétique neuf et scellé, présenté lors de nos lives beauté.";
-        const img = (p.imageUrl && p.imageUrl.trim() !== '') ? p.imageUrl : FALLBACK_IMG;
-
         document.getElementById('ficheProduit').innerHTML = `
-          <img src="${img}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" alt="${p.nom}">
-          <div>
-            <h1 style="font-size:1.45rem; font-weight:800;">${p.nom}</h1>
-            <div class="prix">${prix} €</div>
-            <div class="stock">${p.stock > 0 ? '✅ En stock (' + p.stock + ' disponible' + (p.stock > 1 ? 's' : '') + ')' : '❌ Rupture de stock'}</div>
-            <p class="desc">${desc}</p>
-            <button class="btn" ${p.stock <= 0 ? 'disabled' : ''} onclick="acheter('${p._id}')">${p.stock <= 0 ? 'Épuisé' : '+ Ajouter au panier'}</button>
-            <div class="hygiene-note">✨ <strong>Hygiène garantie :</strong> Produit neuf sous opercule. Retour possible sous 14 jours uniquement si non ouvert et non testé.</div>
-          </div>
+          <img src="${getSafeImage(p.imageUrl)}" style="width:100%; height:300px; object-fit:cover; border-radius:12px; margin-bottom:20px;">
+          <h1 style="margin-bottom:10px;">${p.nom}</h1>
+          <div style="font-size:1.5rem; font-weight:800; color:#e11d48; margin-bottom:15px;">${formatPrix(p.prixCentimes)}</div>
+          <p style="color:#52525b; margin-bottom:20px;">${p.description || 'Magnifique produit de maquillage.'}</p>
+          <p style="font-weight:bold; margin-bottom:20px; color:${p.stock > 0 ? '#16a34a' : '#dc2626'};">${p.stock > 0 ? 'En stock (' + p.stock + ')' : 'Rupture de stock'}</p>
+          <button onclick="ajouterAuPanier('${p._id}')" class="btn-primary" ${p.stock <= 0 ? 'disabled' : ''}>Ajouter au panier</button>
         `;
-      } catch (e) {
-        document.getElementById('ficheProduit').innerHTML = "<p>Erreur lors du chargement du produit.</p>";
-      }
+      } catch(e) { document.getElementById('ficheProduit').innerHTML = "<p>Erreur de chargement.</p>"; }
     }
-
-    function acheter(produitId) {
-      let panier = JSON.parse(localStorage.getItem('panier')) || [];
-      const exist = panier.find(item => item.produitId === produitId);
-      if (exist) exist.quantite++;
-      else panier.push({ produitId, quantite: 1 });
-      localStorage.setItem('panier', JSON.stringify(panier));
-      window.location.href = '/boutique.html';
-    }
-
-    chargerProduit();
+    charger();
   </script>
 </body>
 </html>
