@@ -3,181 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Espace Administrateur — Live Makeup</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f4f4f5; color: #18181b; }
-    header { background: #18181b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .container { max-width: 1100px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
-    @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
-    .card { background: #fff; border-radius: 14px; border: 1px solid #e4e4e7; padding: 22px; }
-    h2 { font-size: 1.2rem; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #e4e4e7; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #e4e4e7; border-radius: 8px; font-family: inherit; }
-    .btn-submit { width: 100%; background: #e11d48; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 8px; }
-    .btn-submit:disabled { background: #a1a1aa; cursor: not-allowed; }
-    .product-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; background: #fafafa; }
-    .product-left { display: flex; align-items: center; gap: 12px; }
-    .product-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #fff1f2; }
-    .btn-delete { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-  </style>
+  <title>Admin — Live Makeup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-
-  <header>
-    <div style="font-weight:800;">LIVE <span style="color:#e11d48;">MAKEUP</span> — Admin</div>
-    <a href="/index.html" style="color:#fff; text-decoration:none; font-size:0.9rem;">← Voir le site</a>
-  </header>
-
   <main class="container">
-    <section class="card">
-      <h2>➕ Ajouter un produit</h2>
-      <form id="addForm">
-        <div class="form-group">
-          <label>Mot de passe Admin *</label>
-          <input type="password" id="adminPwd" placeholder="Par défaut : Makeup2026!" required>
-        </div>
-        <div class="form-group">
-          <label>Nom du produit *</label>
-          <input type="text" id="nom" placeholder="Ex : Gloss Rose Cristal" required>
-        </div>
-        <div class="form-group">
-          <label>Prix (€) *</label>
-          <input type="number" id="prixEuros" step="0.01" placeholder="14.90" required>
-        </div>
-        <div class="form-group">
-          <label>Mode de vente *</label>
-          <select id="mode" onchange="document.getElementById('lotGroup').style.display = this.value !== 'boutique' ? 'block' : 'none'">
-            <option value="boutique">🛍 Boutique classique</option>
-            <option value="live">🎥 Lot exclusif LIVE</option>
-            <option value="both">✨ Les deux (Live + Boutique)</option>
-          </select>
-        </div>
-        <div class="form-group" id="lotGroup" style="display:none;">
-          <label>Numéro de lot LIVE</label>
-          <input type="text" id="numeroLive" placeholder="Ex : LOT-12">
-        </div>
-        <div class="form-group">
-          <label>Stock disponible *</label>
-          <input type="number" id="stock" value="1" min="1" required>
-        </div>
-        <div class="form-group">
-          <label>Description courte</label>
-          <textarea id="description" rows="2" placeholder="Teinte, tenue, conseils..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>Photo du produit (depuis le téléphone/PC) *</label>
-          <input type="file" id="image" accept="image/*" required>
-        </div>
-        <button type="submit" id="submitBtn" class="btn-submit">Publier sur le site</button>
-      </form>
-    </section>
+    <h1 style="margin-bottom:20px;">Espace Administrateur</h1>
+    <div class="card" style="margin-bottom:20px;">
+      <h2>Générer une commande LIVE</h2>
+      <select id="produitSelect" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;"></select>
+      <button onclick="genererLive()" class="btn-primary">Générer le code LIVE</button>
+      <div id="liveResult" style="margin-top:15px; font-weight:bold; color:green;"></div>
+    </div>
 
-    <section class="card">
-      <h2>📦 Catalogue en ligne</h2>
-      <div id="adminList">Chargement...</div>
-    </section>
+    <div class="card">
+      <h2>Ajouter un produit</h2>
+      <input type="text" id="nom" placeholder="Nom" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;">
+      <input type="number" id="prix" placeholder="Prix (en euros)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;">
+      <input type="number" id="stock" placeholder="Stock" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;">
+      <input type="text" id="image" placeholder="Lien de l'image (optionnel)" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;">
+      <button onclick="ajouterProduit()" class="btn-secondary">Ajouter</button>
+      <div id="msgAdd" style="margin-top:15px; font-weight:bold; color:green;"></div>
+    </div>
   </main>
-
   <script>
-    const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='100' height='100'><rect width='100' height='100' fill='%23fff1f2'/><text x='50%25' y='55%25' font-size='32' text-anchor='middle'>💄</text></svg>";
-
-    async function loadAdminProducts() {
-      const res = await fetch('/api/produits-publics');
-      const products = await res.json();
-      const list = document.getElementById('adminList');
-
-      if (!products.length) {
-        list.innerHTML = '<p style="color:#71717a;">Aucun produit enregistré.</p>';
-        return;
-      }
-
-      list.innerHTML = products.map(p => {
-        const prix = (p.prixCentimes / 100).toFixed(2);
-        const img = p.imageUrl || FALLBACK_IMG;
-        return `
-          <div class="product-item">
-            <div class="product-left">
-              <img src="${img}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="product-thumb">
-              <div>
-                <strong>${p.nom}</strong><br>
-                <span style="font-size:0.85rem; color:#e11d48; font-weight:700;">${prix} €</span>
-                <span style="font-size:0.8rem; color:#71717a; margin-left:6px;">Stock: ${p.stock}</span>
-                ${p.numeroLive ? `<span style="font-size:0.8rem; background:#fef3c7; padding:2px 6px; border-radius:4px; margin-left:6px;">Lot #${p.numeroLive}</span>` : ''}
-              </div>
-            </div>
-            <button class="btn-delete" onclick="deleteItem('${p._id}')">Supprimer</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    document.getElementById('addForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('submitBtn');
-      const pwd = document.getElementById('adminPwd').value;
-      const imageFile = document.getElementById('image').files[0];
-      if (!imageFile) { alert("Choisissez une photo."); return; }
-
-      btn.disabled = true;
-      btn.textContent = "Envoi en cours...";
-
-      const formData = new FormData();
-      formData.append('nom', document.getElementById('nom').value);
-      formData.append('prixEuros', document.getElementById('prixEuros').value);
-      formData.append('mode', document.getElementById('mode').value);
-      formData.append('numeroLive', document.getElementById('numeroLive').value);
-      formData.append('stock', document.getElementById('stock').value);
-      formData.append('description', document.getElementById('description').value);
-      formData.append('image', imageFile);
-
-      try {
-        const res = await fetch('/api/admin/produits', {
-          method: 'POST',
-          headers: { 'x-admin-password': pwd },
-          body: formData
-        });
-
-        if (!res.ok) {
-          const err = await res.json();
-          alert(err.erreur || 'Erreur lors de l’ajout.');
-        } else {
-          document.getElementById('nom').value = '';
-          document.getElementById('prixEuros').value = '';
-          document.getElementById('numeroLive').value = '';
-          document.getElementById('description').value = '';
-          document.getElementById('image').value = '';
-          loadAdminProducts();
-        }
-      } catch (err) {
-        alert("Erreur de connexion au serveur.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Publier sur le site";
-      }
+    fetch('/api/produits').then(r => r.json()).then(produits => {
+      document.getElementById('produitSelect').innerHTML = produits.map(p => `<option value="${p._id}">${p.nom} (${p.stock} en stock)</option>`).join('');
     });
-
-    async function deleteItem(id) {
-      const pwd = document.getElementById('adminPwd').value || prompt('Mot de passe Admin :');
-      if (!pwd) return;
-
-      const res = await fetch('/api/admin/produits/' + id, {
-        method: 'DELETE',
-        headers: { 'x-admin-password': pwd }
-      });
-
-      if (!res.ok) {
-        alert('Mot de passe incorrect.');
-        return;
-      }
-      loadAdminProducts();
+    
+    async function genererLive() {
+      const produitId = document.getElementById('produitSelect').value;
+      const r = await fetch('/api/creer-commande', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ produitId, quantite: 1 }) });
+      const d = await r.json();
+      document.getElementById('liveResult').innerHTML = `Code à envoyer : <br><span style="font-size:1.5rem;">${d.numeroCommande}</span>`;
     }
 
-    loadAdminProducts();
+    async function ajouterProduit() {
+      const nom = document.getElementById('nom').value;
+      const prix = parseFloat(document.getElementById('prix').value);
+      const stock = parseInt(document.getElementById('stock').value);
+      const imageUrl = document.getElementById('image').value;
+      
+      const r = await fetch('/api/admin/ajouter-produit', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ nom, prixCentimes: Math.round(prix*100), stock, imageUrl }) });
+      if(r.ok) { document.getElementById('msgAdd').textContent = 'Produit ajouté !'; setTimeout(() => location.reload(), 1000); }
+    }
   </script>
 </body>
 </html>
