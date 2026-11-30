@@ -3,56 +3,170 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Connectez-vous ou créez votre compte client Live Makeup pour suivre vos commandes beauté.">
   <title>Mon Compte — Live Makeup</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <style>
+    .field {
+      width: 100%; padding: 13px 15px; margin-bottom: 12px;
+      border: 1px solid var(--border); border-radius: 12px;
+      font-size: 0.95rem; font-family: inherit; background: #fff;
+    }
+    .field:focus { outline: none; border-color: var(--primary); }
+    .msg-box { margin-top: 12px; font-weight: 700; font-size: 0.9rem; display: none; }
+    .msg-ok { color: #16a34a; display: block; }
+    .msg-err { color: #dc2626; display: block; }
+  </style>
 </head>
 <body>
   <header>
     <div class="nav-container">
-      <a href="/index.html" class="brand-logo"><div class="brand-icon">💄</div><span class="brand-name">LIVE <span>MAKEUP</span></span></a>
-      <a href="/index.html" class="nav-btn">← Accueil</a>
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">💄</div>
+        <div class="brand-text">
+          <span class="brand-name">LIVE <span>MAKEUP</span></span>
+          <span class="brand-sub">Beauty Shopping</span>
+        </div>
+      </a>
+      <button class="burger-btn" aria-label="Menu" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
+      <nav class="nav-links" id="navMenu">
+        <a href="/live.html" class="nav-btn">🎥 Commande LIVE</a>
+        <a href="/boutique.html" class="nav-btn">🛍 Boutique</a>
+        <a href="/lives.html" class="nav-btn">🎬 Replays</a>
+        <a href="/compte.html" class="nav-btn nav-btn-outline">👤 Mon Compte</a>
+      </nav>
     </div>
   </header>
-  <main class="container" style="max-width:460px;">
-    <div class="card">
-      <h2 style="margin-bottom:15px;">Se connecter</h2>
-      <input type="email" id="login-email" placeholder="Email" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;">
-      <input type="password" id="login-pass" placeholder="Mot de passe" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #e4e4e7; border-radius:8px;">
-      <button onclick="connexion()" class="btn-primary">Se connecter</button>
-      <div id="msg-login" style="color:red; margin-top:10px; font-weight:bold; font-size:0.9rem;"></div>
+
+  <main class="container" style="max-width:480px;">
+    <div id="espaceConnecte" class="card" style="display:none; text-align:center; margin-bottom:24px;">
+      <div style="font-size:2.2rem; margin-bottom:8px;">👋</div>
+      <h1 style="font-size:1.5rem; margin-bottom:8px;">Bienvenue <span id="clientNomDisplay"></span> !</h1>
+      <p style="color:#52525b; margin-bottom:20px;">Vous êtes connecté(e) à votre espace client Live Makeup.</p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <a href="/boutique.html" class="btn-primary">Découvrir la boutique →</a>
+        <button onclick="deconnexion()" class="btn-secondary">Se déconnecter</button>
+      </div>
     </div>
 
-    <div class="card" style="margin-top:20px;">
-      <h2 style="margin-bottom:15px;">Créer un compte</h2>
-      <input type="text" id="reg-nom" placeholder="Prénom" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;">
-      <input type="email" id="reg-email" placeholder="Email" style="width:100%; padding:12px; margin-bottom:10px; border:1px solid #e4e4e7; border-radius:8px;">
-      <input type="password" id="reg-pass" placeholder="Mot de passe" style="width:100%; padding:12px; margin-bottom:15px; border:1px solid #e4e4e7; border-radius:8px;">
-      <button onclick="inscription()" class="btn-secondary">Créer mon compte</button>
-      <div id="msg-reg" style="color:red; margin-top:10px; font-weight:bold; font-size:0.9rem;"></div>
+    <div id="formulairesAuth">
+      <div class="card" style="margin-bottom:22px;">
+        <h2 style="margin-bottom:6px; font-weight:800;">Se connecter</h2>
+        <p style="color:#71717a; font-size:0.9rem; margin-bottom:18px;">Accédez à votre espace client.</p>
+        <input type="email" id="login-email" class="field" placeholder="Votre adresse email" autocomplete="email">
+        <input type="password" id="login-pass" class="field" placeholder="Votre mot de passe" autocomplete="current-password">
+        <button onclick="connexion()" class="btn-primary" style="width:100%;">Se connecter</button>
+        <div id="msg-login" class="msg-box"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:6px; font-weight:800;">Créer un compte</h2>
+        <p style="color:#71717a; font-size:0.9rem; margin-bottom:18px;">Gagnez du temps lors de vos prochaines commandes.</p>
+        <input type="text" id="reg-nom" class="field" placeholder="Votre prénom" autocomplete="given-name">
+        <input type="email" id="reg-email" class="field" placeholder="Votre adresse email" autocomplete="email">
+        <input type="password" id="reg-pass" class="field" placeholder="Mot de passe (6 caractères minimum)" autocomplete="new-password">
+        <p style="font-size:0.78rem; color:#71717a; margin-bottom:14px;">
+          En créant un compte, vous acceptez notre <a href="/mentions-legales.html#confidentialite" style="color:var(--primary); text-decoration:underline;">politique de confidentialité</a>.
+        </p>
+        <button onclick="inscription()" class="btn-secondary" style="width:100%;">Créer mon compte</button>
+        <div id="msg-reg" class="msg-box"></div>
+      </div>
     </div>
   </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>LIVE MAKEUP</h3>
+        <p>Ventes de maquillage en direct et boutique beauté en ligne. Produits authentiques, expédition sous 24/48h.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <a href="/live.html">🎥 Valider une Commande LIVE</a>
+        <a href="/boutique.html">🛍 Boutique en ligne</a>
+        <a href="/lives.html">🎬 Vidéos & Replays</a>
+        <a href="/compte.html">👤 Mon Compte</a>
+      </div>
+      <div class="footer-col">
+        <h3>Hygiène & Retours</h3>
+        <p>Droit de rétractation de <strong>14 jours</strong> sur les articles non ouverts.</p>
+        <p>Conformément à l'art. L221-28 du Code de la consommation, tout produit cosmétique descellé ne peut être repris.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Informations Légales</h3>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/mentions-legales.html#cgv">Conditions Générales de Vente (CGV)</a>
+        <a href="/mentions-legales.html#confidentialite">Politique de confidentialité (RGPD)</a>
+        <a href="/mentions-legales.html#retours">Politique de retour & Médiation</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Live Makeup — Tous droits réservés · Paiements sécurisés par Stripe</div>
+  </footer>
+
   <script src="/app.js"></script>
   <script>
+    function afficherEtatClient() {
+      const nom = localStorage.getItem('client_nom');
+      if (nom) {
+        document.getElementById('clientNomDisplay').textContent = nom;
+        document.getElementById('espaceConnecte').style.display = 'block';
+        document.getElementById('formulairesAuth').style.display = 'none';
+      } else {
+        document.getElementById('espaceConnecte').style.display = 'none';
+        document.getElementById('formulairesAuth').style.display = 'block';
+      }
+    }
+
+    function setMsg(id, texte, ok) {
+      const el = document.getElementById(id);
+      el.textContent = texte;
+      el.className = 'msg-box ' + (ok ? 'msg-ok' : 'msg-err');
+    }
+
     async function inscription() {
-      const nom = document.getElementById('reg-nom').value;
-      const email = document.getElementById('reg-email').value;
+      const nom = document.getElementById('reg-nom').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
       const pass = document.getElementById('reg-pass').value;
-      if(!nom || !email || !pass) { document.getElementById('msg-reg').textContent = 'Remplis tous les champs.'; document.getElementById('msg-reg').style.color = 'red'; return; }
-      const r = await fetch('/api/client/inscription', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ nom, email, motDePasse: pass }) });
-      const d = await r.json();
-      if(!r.ok) { document.getElementById('msg-reg').textContent = d.erreur; document.getElementById('msg-reg').style.color = 'red'; return; }
-      document.getElementById('msg-reg').textContent = 'Compte créé avec succès ! Connectez-vous.'; document.getElementById('msg-reg').style.color = 'green';
+      if (!nom || !email || !pass) { setMsg('msg-reg', 'Veuillez remplir tous les champs.', false); return; }
+      try {
+        const r = await fetch('/api/client/inscription', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nom, email, motDePasse: pass })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.erreur || 'Erreur lors de l’inscription');
+        setMsg('msg-reg', 'Compte créé avec succès ! Vous pouvez maintenant vous connecter.', true);
+        document.getElementById('reg-nom').value = '';
+        document.getElementById('reg-email').value = '';
+        document.getElementById('reg-pass').value = '';
+      } catch (e) { setMsg('msg-reg', e.message, false); }
     }
+
     async function connexion() {
-      const email = document.getElementById('login-email').value;
+      const email = document.getElementById('login-email').value.trim();
       const pass = document.getElementById('login-pass').value;
-      if(!email || !pass) { document.getElementById('msg-login').textContent = 'Remplis tous les champs.'; document.getElementById('msg-login').style.color = 'red'; return; }
-      const r = await fetch('/api/client/connexion', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, motDePasse: pass }) });
-      const d = await r.json();
-      if(!r.ok) { document.getElementById('msg-login').textContent = d.erreur; document.getElementById('msg-login').style.color = 'red'; return; }
-      document.getElementById('msg-login').textContent = 'Bienvenue ' + d.nom + ' !'; document.getElementById('msg-login').style.color = 'green';
+      if (!email || !pass) { setMsg('msg-login', 'Veuillez remplir tous les champs.', false); return; }
+      try {
+        const r = await fetch('/api/client/connexion', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, motDePasse: pass })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.erreur || 'Identifiants incorrects');
+        localStorage.setItem('client_nom', d.nom);
+        afficherEtatClient();
+      } catch (e) { setMsg('msg-login', e.message, false); }
     }
+
+    function deconnexion() {
+      localStorage.removeItem('client_nom');
+      afficherEtatClient();
+    }
+
+    afficherEtatClient();
   </script>
 </body>
 </html>
