@@ -16,6 +16,8 @@ const Produit = mongoose.model('Produit', new mongoose.Schema({
   stock: { type: Number, required: true, default: 0 },
   description: String,
   imageUrl: String,
+  mode: String,
+  nomCliente: String,
   actif: { type: Boolean, default: true }
 }));
 
@@ -44,9 +46,10 @@ app.use((req, res, next) => {
 });
 app.use(express.static('public'));
 
-// --- PAGE ADMIN SANS MOT DE PASSE (TEMPORAIRE) ---
+// Route Admin (sans mot de passe pour l'instant)
 app.get('/admin', (req, res) => res.sendFile(__dirname + '/public/admin.html'));
 
+// --- CLIENTS ---
 app.post('/api/client/inscription', async (req, res) => {
   try {
     const { nom, email, motDePasse } = req.body;
@@ -66,6 +69,7 @@ app.post('/api/client/connexion', async (req, res) => {
   } catch (err) { res.status(500).json({ erreur: err.message }); }
 });
 
+// --- PRODUITS ---
 app.get('/api/produits', async (req, res) => {
   try { res.json(await Produit.find({ actif: true })); }
   catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
@@ -73,7 +77,7 @@ app.get('/api/produits', async (req, res) => {
 
 app.get('/api/produits-publics', async (req, res) => {
   try {
-    const produits = await Produit.find({ actif: true }).select('nom prixCentimes stock description imageUrl');
+    const produits = await Produit.find({ actif: true });
     res.json(produits);
   } catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
@@ -86,19 +90,38 @@ app.get('/api/produit/:id', async (req, res) => {
   } catch { res.status(500).json({ erreur: 'Erreur' }); }
 });
 
+// --- ROUTE POUR LE CODE LIVE (ex: LIVE-001) ---
+app.get('/api/produit-code/:code', async (req, res) => {
+  try {
+    // On cherche une commande qui correspond à ce numéro
+    const commande = await Commande.findOne({ numero: req.params.code }).populate('produitId');
+    if (!commande) return res.status(404).json({ erreur: 'Code commande introuvable.' });
+    if (commande.statut === 'payee') return res.status(400).json({ erreur: 'Cette commande a déjà été payée.' });
+    
+    res.json({
+      _id: commande.produitId._id,
+      nom: commande.produitId.nom,
+      prixCentimes: commande.produitId.prixCentimes,
+      imageUrl: commande.produitId.imageUrl,
+      nomCliente: commande.clientNom
+    });
+  } catch (err) { res.status(500).json({ erreur: 'Erreur serveur' }); }
+});
+
+// --- ADMIN PRODUITS ---
 app.post('/api/admin/ajouter-produit', async (req, res) => {
   try {
-    const { nom, prixCentimes, stock, description, imageUrl } = req.body;
-    const produit = await Produit.create({ nom, prixCentimes, stock, description, imageUrl, actif: true });
+    const { nom, prixCentimes, stock, description, imageUrl, mode } = req.body;
+    const produit = await Produit.create({ nom, prixCentimes, stock, description, imageUrl, mode, actif: true });
     res.json(produit);
   } catch (err) { res.status(500).json({ erreur: err.message }); }
 });
 
 app.post('/api/admin/modifier-produit/:id', async (req, res) => {
   try {
-    const { nom, prixCentimes, stock, description, imageUrl } = req.body;
+    const { nom, prixCentimes, stock, description, imageUrl, mode } = req.body;
     const produit = await Produit.findByIdAndUpdate(req.params.id, 
-      { nom, prixCentimes, stock, description, imageUrl }, { new: true });
+      { nom, prixCentimes, stock, description, imageUrl, mode }, { new: true });
     res.json(produit);
   } catch (err) { res.status(500).json({ erreur: err.message }); }
 });
@@ -110,6 +133,7 @@ app.delete('/api/admin/supprimer-produit/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ erreur: err.message }); }
 });
 
+// --- COMMANDES LIVE (Génération du numéro LIVE-001) ---
 app.post('/api/creer-commande', async (req, res) => {
   try {
     const { produitId, quantite = 1, clientNom } = req.body;
@@ -127,35 +151,11 @@ app.post('/api/creer-commande', async (req, res) => {
       montantCentimes: produit.prixCentimes * quantite, clientNom
     });
     res.json({ numeroCommande: commande.numero, montant: commande.montantCentimes / 100 });
-  } catch (err) { res.status(500).json({ erreur: 'Erreur serveur' }); }
+  } catch (err) { console.error(err); res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
 
+// --- PAIEMENTS STRIPE (Avec adresse de livraison) ---
 const limitePaiement = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
-
-app.post('/api/creer-paiement', limitePaiement, async (req, res) => {
-  try {
-    const { numeroCommande } = req.body;
-    const commande = await Commande.findOne({ numero: numeroCommande }).populate('produitId');
-    if (!commande) return res.status(404).json({ erreur: 'Numéro inconnu' });
-    if (commande.statut === 'payee') return res.status(400).json({ erreur: 'Déjà payée' });
-    
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      line_items: [{
-        price_data: { currency: 'eur', product_data: { name: commande.produitId.nom }, unit_amount: commande.produitId.prixCentimes },
-        quantity: commande.quantite,
-      }],
-      mode: 'payment',
-      shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] },
-      metadata: { numero_commande: commande.numero },
-      success_url: process.env.BASE_URL + '/succes.html?numero=' + commande.numero,
-      cancel_url: process.env.BASE_URL + '/live.html',
-    });
-    commande.sessionStripeId = session.id;
-    await commande.save();
-    res.json({ url: session.url });
-  } catch (err) { res.status(500).json({ erreur: 'Erreur paiement' }); }
-});
 
 app.post('/api/acheter-panier', limitePaiement, async (req, res) => {
   try {
@@ -164,35 +164,51 @@ app.post('/api/acheter-panier', limitePaiement, async (req, res) => {
     for (let item of panier) {
       const p = await Produit.findById(item.produitId);
       if (p && p.actif && p.stock >= item.quantite) {
-        line_items.push({ price_data: { currency: 'eur', product_data: { name: p.nom }, unit_amount: p.prixCentimes }, quantity: item.quantite });
+        line_items.push({ 
+          price_data: { currency: 'eur', product_data: { name: p.nom }, unit_amount: p.prixCentimes }, 
+          quantity: item.quantite 
+        });
       }
     }
     if(line_items.length === 0) return res.status(400).json({ erreur: 'Panier vide ou stock épuisé' });
+
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'], line_items: line_items, mode: 'payment',
+      payment_method_types: ['card'],
+      line_items: line_items,
+      mode: 'payment',
       shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] },
-      success_url: process.env.BASE_URL + '/succes.html', cancel_url: process.env.BASE_URL + '/boutique.html',
+      success_url: process.env.BASE_URL + '/boutique.html?paiement=succes',
+      cancel_url: process.env.BASE_URL + '/boutique.html',
     });
     res.json({ url: session.url });
   } catch (err) { res.status(500).json({ erreur: 'Erreur paiement' }); }
 });
 
+// --- WEBHOOK STRIPE ---
 app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   const sig = req.headers['stripe-signature'];
   let event;
-  try { event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET); } catch (err) { return res.status(400).send('Webhook Error'); }
+  try { event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET); } 
+  catch (err) { return res.status(400).send('Webhook Error'); }
+
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
-    const numero = session.metadata.numero_commande;
+    // Si c'est un paiement avec un numéro de commande (LIVE)
+    const numero = session.metadata?.numero_commande;
+    
     try {
       if(numero) {
         const commande = await Commande.findOne({ numero }).populate('produitId');
-        if (!commande || commande.statut === 'payee') return res.json({ received: true });
-        const majStock = await Produit.findOneAndUpdate({ _id: commande.produitId._id, stock: { $gte: commande.quantite } }, { $inc: { stock: -commande.quantite } }, { new: true });
-        if (!majStock) { commande.statut = 'annulee'; } else { commande.statut = 'payee'; commande.payeLe = new Date(); }
-        await commande.save();
+        if (commande && commande.statut !== 'payee') {
+          const majStock = await Produit.findOneAndUpdate(
+            { _id: commande.produitId._id, stock: { $gte: commande.quantite } }, 
+            { $inc: { stock: -commande.quantite } }, 
+            { new: true }
+          );
+          if (majStock) { commande.statut = 'payee'; commande.payeLe = new Date(); await commande.save(); }
+        }
       }
-    } catch (err) { }
+    } catch (err) { console.error(err); }
   }
   res.json({ received: true });
 });
