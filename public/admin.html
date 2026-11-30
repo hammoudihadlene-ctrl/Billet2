@@ -9,42 +9,43 @@
   <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <style>
-    .field {
-      width: 100%; padding: 12px; margin-bottom: 10px;
-      border: 1px solid var(--border); border-radius: 10px;
-      font-family: inherit; font-size: 0.95rem;
-    }
-    .prod-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px solid var(--border); gap: 10px;
-    }
-    .btn-del {
-      background: #fee2e2; color: #dc2626; border: none; padding: 8px 12px;
-      border-radius: 8px; font-weight: 700; cursor: pointer;
-    }
+    .field { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.95rem; }
+    .prod-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+    .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-edit { background: #f4f4f5; color: #18181b; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-ship { background: #dcfce7; color: #15803d; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .badge-statut { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
+    .st-en_attente { background: #fef3c7; color: #b45309; }
+    .st-payee { background: #dcfce7; color: #15803d; }
+    .st-expediee { background: #dbeafe; color: #1d4ed8; }
   </style>
 </head>
 <body>
   <header>
     <div class="nav-container">
-      <a href="/index.html" class="brand-logo">
-        <div class="brand-icon">🔐</div>
-        <span class="brand-name">ADMIN <span>LIVE MAKEUP</span></span>
-      </a>
+      <a href="/index.html" class="brand-logo"><div class="brand-icon">🔐</div><span class="brand-name">ADMIN <span>LIVE MAKEUP</span></span></a>
       <a href="/index.html" class="nav-btn">← Retour au site</a>
     </div>
   </header>
 
-  <main class="container" style="max-width:720px;">
+  <main class="container" style="max-width:780px;">
     <div id="loginAdminCard" class="card" style="max-width:440px; margin:0 auto;">
       <h2 style="margin-bottom:8px;">Accès Administrateur</h2>
-      <p style="color:#71717a; font-size:0.9rem; margin-bottom:16px;">Entrez votre mot de passe administrateur (<code>ADMIN_PASSWORD</code>).</p>
+      <p style="color:#71717a; font-size:0.9rem; margin-bottom:16px;">Entrez votre mot de passe administrateur.</p>
       <input type="password" id="adminPassInput" class="field" placeholder="Mot de passe admin">
       <button onclick="connecterAdmin()" class="btn-primary" style="width:100%;">Déverrouiller</button>
       <div id="adminLoginMsg" style="color:#dc2626; font-weight:700; margin-top:10px;"></div>
     </div>
 
     <div id="adminPanel" style="display:none;">
+      <div class="card" style="margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2>📋 Commandes en cours & Historique</h2>
+          <button onclick="chargerCommandes()" class="btn-edit">Actualiser</button>
+        </div>
+        <div id="listeCommandesAdmin">Chargement des commandes...</div>
+      </div>
+
       <div class="card" style="margin-bottom:24px;">
         <h2 style="margin-bottom:12px;">🎥 Générer une commande LIVE</h2>
         <select id="produitSelect" class="field"></select>
@@ -64,101 +65,115 @@
         <div id="msgAdd" style="margin-top:15px; font-weight:700; color:#16a34a;"></div>
       </div>
 
-      <div class="card">
-        <h2 style="margin-bottom:12px;">📦 Produits en ligne</h2>
+      <div class="card" style="margin-bottom:24px;">
+        <h2 style="margin-bottom:12px;">📦 Gérer les produits</h2>
         <div id="listeProduitsAdmin">Chargement...</div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin-bottom:12px;">💬 Avis clients publiés</h2>
+        <div id="listeAvisAdmin">Chargement...</div>
       </div>
     </div>
   </main>
-
   <script src="/app.js"></script>
   <script>
     let adminPass = sessionStorage.getItem('admin_pass') || '';
+    let cacheProduits = [];
 
     async function connecterAdmin() {
       const val = document.getElementById('adminPassInput').value;
-      const r = await fetch('/api/admin/verifier', {
-        method: 'POST',
-        headers: { 'x-admin-password': val }
-      });
-      if (!r.ok) {
-        document.getElementById('adminLoginMsg').textContent = 'Mot de passe incorrect.';
-        return;
-      }
-      adminPass = val;
-      sessionStorage.setItem('admin_pass', val);
+      const r = await fetch('/api/admin/verifier', { method: 'POST', headers: { 'x-admin-password': val } });
+      if (!r.ok) { document.getElementById('adminLoginMsg').textContent = 'Mot de passe incorrect.'; return; }
+      adminPass = val; sessionStorage.setItem('admin_pass', val);
       afficherAdmin();
     }
 
     async function afficherAdmin() {
       document.getElementById('loginAdminCard').style.display = 'none';
       document.getElementById('adminPanel').style.display = 'block';
+      chargerCommandes();
+      chargerAvisAdmin();
       const r = await fetch('/api/produits');
-      const produits = await r.json();
-
-      document.getElementById('produitSelect').innerHTML = produits.map(p =>
-        `<option value="${p._id}">${escapeHtml(p.nom)} (${p.stock} en stock)</option>`
-      ).join('');
-
-      document.getElementById('listeProduitsAdmin').innerHTML = produits.map(p => `
+      cacheProduits = await r.json();
+      document.getElementById('produitSelect').innerHTML = cacheProduits.map(p => `<option value="${p._id}">${escapeHtml(p.nom)} (${p.stock} en stock)</option>`).join('');
+      document.getElementById('listeProduitsAdmin').innerHTML = cacheProduits.map(p => `
         <div class="prod-row">
-          <div>
-            <strong>${escapeHtml(p.nom)}</strong><br>
-            <span style="font-size:0.85rem; color:#71717a;">${formatPrix(p.prixCentimes)} · Stock : ${p.stock}</span>
-          </div>
-          <button class="btn-del" onclick="supprimerProduit('${p._id}')">Supprimer</button>
-        </div>
-      `).join('');
+          <div><strong>${escapeHtml(p.nom)}</strong><br><span style="font-size:0.85rem; color:#71717a;">${formatPrix(p.prixCentimes)} · Stock : ${p.stock}</span></div>
+          <div style="display:flex; gap:6px;"><button class="btn-edit" onclick="modifierProduit('${p._id}')">Modifier</button><button class="btn-del" onclick="supprimerProduit('${p._id}')">Supprimer</button></div>
+        </div>`).join('');
+    }
+
+    async function chargerCommandes() {
+      const r = await fetch('/api/admin/commandes', { headers: { 'x-admin-password': adminPass } });
+      const commandes = await r.json();
+      const box = document.getElementById('listeCommandesAdmin');
+      if (!commandes.length) { box.innerHTML = '<p style="color:#71717a;">Aucune commande pour le moment.</p>'; return; }
+      box.innerHTML = commandes.map(c => {
+        const label = c.statut === 'payee' ? 'Payée (À expédier)' : c.statut === 'expediee' ? 'Expédiée ✅' : 'En attente de paiement';
+        const articles = c.resumeArticles || (c.produitId ? c.produitId.nom : 'Article');
+        return `<div class="prod-row"><div style="flex:1; min-width:220px;"><strong>${escapeHtml(c.numero)}</strong> · <span class="badge-statut st-${c.statut}">${label}</span><br><span style="font-size:0.9rem;">${escapeHtml(articles)} — <strong>${formatPrix(c.montantCentimes)}</strong></span><br>${c.clientNom ? `<span style="font-size:0.82rem; color:#52525b;">Client : ${escapeHtml(c.clientNom)}</span><br>` : ''}${c.adresseLivraison ? `<span style="font-size:0.82rem; color:#1d4ed8;">📍 ${escapeHtml(c.adresseLivraison)}</span>` : ''}</div><div style="display:flex; gap:6px;">${c.statut !== 'expediee' ? `<button class="btn-ship" onclick="changerStatut('${c._id}', 'expediee')">Marquer expédiée</button>` : ''}<button class="btn-del" onclick="supprimerCommande('${c._id}')">Supprimer</button></div></div>`;
+      }).join('');
+    }
+
+    async function changerStatut(id, statut) {
+      await fetch('/api/admin/commande-statut/' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ statut }) });
+      chargerCommandes();
+    }
+
+    async function supprimerCommande(id) {
+      if (!confirm('Supprimer cette commande ?')) return;
+      await fetch('/api/admin/supprimer-commande/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
+      chargerCommandes();
+    }
+
+    async function chargerAvisAdmin() {
+      const r = await fetch('/api/avis');
+      const avis = await r.json();
+      document.getElementById('listeAvisAdmin').innerHTML = avis.filter(a => a._id && a._id.length > 5).map(a => `<div class="prod-row"><div><strong>${escapeHtml(a.auteur)}</strong> (${a.note}/5)<br><span style="font-size:0.85rem; color:#52525b;">${escapeHtml(a.commentaire)}</span></div><button class="btn-del" onclick="supprimerAvis('${a._id}')">Supprimer</button></div>`).join('') || '<p style="color:#71717a;">Aucun avis client personnalisé publié.</p>';
+    }
+
+    async function supprimerAvis(id) {
+      await fetch('/api/admin/supprimer-avis/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
+      chargerAvisAdmin();
     }
 
     async function genererLive() {
-      const produitId = document.getElementById('produitSelect').value;
-      const clientNom = document.getElementById('clientNomLive').value.trim();
-      const r = await fetch('/api/creer-commande', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
-        body: JSON.stringify({ produitId, quantite: 1, clientNom })
-      });
+      const produitId = document.getElementById('produitSelect').value, clientNom = document.getElementById('clientNomLive').value.trim();
+      const r = await fetch('/api/creer-commande', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ produitId, quantite: 1, clientNom }) });
       const d = await r.json();
       if (!r.ok) { alert(d.erreur || 'Erreur'); return; }
       document.getElementById('liveResult').innerHTML = `Code à envoyer : <br><span style="font-size:1.7rem;">${escapeHtml(d.numeroCommande)}</span>`;
+      chargerCommandes();
     }
 
     async function ajouterProduit() {
-      const nom = document.getElementById('nom').value.trim();
-      const prix = parseFloat(document.getElementById('prix').value);
-      const stock = parseInt(document.getElementById('stock').value, 10);
-      const imageUrl = document.getElementById('image').value.trim();
-      const description = document.getElementById('description').value.trim();
-
+      const nom = document.getElementById('nom').value.trim(), prix = parseFloat(document.getElementById('prix').value), stock = parseInt(document.getElementById('stock').value, 10), imageUrl = document.getElementById('image').value.trim(), description = document.getElementById('description').value.trim();
       if (!nom || isNaN(prix) || isNaN(stock)) { alert('Remplis le nom, le prix et le stock.'); return; }
+      const r = await fetch('/api/admin/ajouter-produit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ nom, prixCentimes: Math.round(prix * 100), stock, imageUrl, description }) });
+      if (r.ok) { document.getElementById('msgAdd').textContent = 'Produit ajouté !'; setTimeout(() => afficherAdmin(), 600); }
+    }
 
-      const r = await fetch('/api/admin/ajouter-produit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
-        body: JSON.stringify({ nom, prixCentimes: Math.round(prix * 100), stock, imageUrl, description })
-      });
-      if (r.ok) {
-        document.getElementById('msgAdd').textContent = 'Produit ajouté avec succès !';
-        setTimeout(() => afficherAdmin(), 800);
-      } else {
-        alert('Erreur lors de l’ajout.');
-      }
+    async function modifierProduit(id) {
+      const p = cacheProduits.find(x => x._id === id);
+      if (!p) return;
+      const nouveauPrix = prompt('Nouveau prix en euros :', (p.prixCentimes / 100).toFixed(2));
+      if (nouveauPrix === null) return;
+      const nouveauStock = prompt('Nouveau stock :', p.stock);
+      if (nouveauStock === null) return;
+      const nouvelleImg = prompt('Lien de la photo :', p.imageUrl || '');
+      if (nouvelleImg === null) return;
+      await fetch('/api/admin/modifier-produit/' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ nom: p.nom, description: p.description, mode: p.mode, prixCentimes: Math.round(parseFloat(nouveauPrix) * 100), stock: parseInt(nouveauStock, 10), imageUrl: nouvelleImg.trim() }) });
+      afficherAdmin();
     }
 
     async function supprimerProduit(id) {
       if (!confirm('Supprimer ce produit ?')) return;
-      await fetch('/api/admin/supprimer-produit/' + encodeURIComponent(id), {
-        method: 'DELETE',
-        headers: { 'x-admin-password': adminPass }
-      });
+      await fetch('/api/admin/supprimer-produit/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
       afficherAdmin();
     }
 
-    if (adminPass) {
-      fetch('/api/admin/verifier', { method: 'POST', headers: { 'x-admin-password': adminPass } })
-        .then(r => { if (r.ok) afficherAdmin(); });
-    }
+    fetch('/api/admin/verifier', { method: 'POST', headers: { 'x-admin-password': adminPass } }).then(r => { if (r.ok) afficherAdmin(); });
   </script>
 </body>
 </html>
