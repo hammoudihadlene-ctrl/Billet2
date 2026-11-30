@@ -43,6 +43,7 @@
   </header>
 
   <main>
+    <!-- Section principale -->
     <section class="hero-section">
       <div class="hero-inner">
         <span class="badge-pill">✨ Ventes privées & Conseils beauté en direct</span>
@@ -50,13 +51,182 @@
         <p class="hero-desc">Tu as réservé un article pendant notre live ? Règle ta commande en un clic avec ton code dédié, ou explore notre catalogue permanent.</p>
         <div class="mode-grid">
           <div class="card mode-card-live" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div><div style="font-size:2rem; margin-bottom:10px;">🎥</div><h2 style="margin-bottom:8px;">J'ai un code LIVE</h2><p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Tu as participé au direct et reçu un numéro (ex. <strong>LIVE-001</strong>) ? Valide ton panier réservé pendant 2h.</p></div>
+            <div>
+              <div style="font-size:2rem; margin-bottom:10px;">🎥</div>
+              <h2 style="margin-bottom:8px;">J'ai un code LIVE</h2>
+              <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Tu as participé au direct et reçu un numéro (ex. <strong>LIVE-001</strong>) ? Valide ton panier réservé pendant 2h.</p>
+            </div>
             <a href="/live.html" class="btn-primary">Valider mon code LIVE →</a>
           </div>
           <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div><div style="font-size:2rem; margin-bottom:10px;">🛍</div><h2 style="margin-bottom:8px;">Boutique en ligne</h2><p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Découvre librement toutes nos palettes, rouges à lèvres et essentiels teint disponibles immédiatement.</p></div>
+            <div>
+              <div style="font-size:2rem; margin-bottom:10px;">🛍</div>
+              <h2 style="margin-bottom:8px;">Boutique en ligne</h2>
+              <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Découvre librement toutes nos palettes, rouges à lèvres et essentiels teint disponibles immédiatement.</p>
+            </div>
             <a href="/boutique.html" class="btn-secondary">Parcourir la boutique →</a>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- Bandeau réassurance & Avis clients -->
+    <div class="container">
+      <div class="trust-bar">
+        <div class="trust-item">
+          <div class="trust-icon">🚚</div>
+          <div>
+            <h4>Expédition sous 48h</h4>
+            <p>Préparé avec soin en France</p>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">🔒</div>
+          <div>
+            <h4>Paiement 100% sécurisé</h4>
+            <p>CB, Apple Pay & Google Pay</p>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">✨</div>
+          <div>
+            <h4>Marques authentiques</h4>
+            <p>Sélectionnées et testées en direct</p>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">💬</div>
+          <div>
+            <h4>Conseils en direct</h4>
+            <p>Pose tes questions pendant le live</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section Avis Clients -->
+      <section style="margin-top:20px;">
+        <h2 style="font-size:1.6rem; font-weight:800; margin-bottom:6px; color:var(--secondary);">💬 L'avis de nos clientes</h2>
+        <p style="color:var(--muted); margin-bottom:22px;">Elles ont commandé pendant nos lives ou sur la boutique.</p>
+
+        <div id="listeAvis" class="avis-grid">
+          <div class="avis-card">
+            <div class="avis-stars">★★★★★</div>
+            <p style="font-size:0.92rem; margin-bottom:8px;">« Super pratique le code LIVE, j'ai reçu ma palette en 2 jours ! »</p>
+            <strong style="font-size:0.85rem; color:var(--muted);">— Sarah M.</strong>
+          </div>
+          <div class="avis-card">
+            <div class="avis-stars">★★★★★</div>
+            <p style="font-size:0.92rem; margin-bottom:8px;">« Les conseils pendant le direct m'ont aidée à choisir la bonne teinte. »</p>
+            <strong style="font-size:0.85rem; color:var(--muted);">— Inès K.</strong>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:24px;">
+          <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:6px;">Laisser un avis</h3>
+          <p style="font-size:0.88rem; color:var(--muted);">Partage ton expérience avec la communauté Live Makeup.</p>
+          <div class="avis-form">
+            <input type="text" id="avisAuteur" class="avis-input" placeholder="Ton prénom">
+            <select id="avisNote" class="avis-input">
+              <option value="5">★★★★★ (5/5)</option>
+              <option value="4">★★★★☆ (4/5)</option>
+              <option value="3">★★★☆☆ (3/5)</option>
+            </select>
+            <input type="text" id="avisCommentaire" class="avis-input" placeholder="Ton commentaire...">
+            <button onclick="publierAvis()" class="btn-primary">Publier</button>
+          </div>
+          <div id="avisMsg" style="margin-top:10px; font-weight:700; font-size:0.88rem; color:#16a34a;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>LIVE MAKEUP</h3>
+        <p>Ton rendez-vous beauté en direct sur TikTok & Instagram. Des exclusivités à prix doux livrées chez toi.</p>
+      </div>
+      <div class="footer-col">
+        <h3>NAVIGATION</h3>
+        <a href="/live.html">Valider un code LIVE</a>
+        <a href="/boutique.html">Boutique en ligne</a>
+        <a href="/lives.html">Voir les Replays</a>
+        <a href="/compte.html">Mon Compte</a>
+      </div>
+      <div class="footer-col">
+        <h3>INFORMATIONS</h3>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/cgv.html">Conditions Générales de Vente</a>
+        <a href="/confidentialite.html">Politique de confidentialité</a>
+      </div>
+    </div>
+    <!-- Zone secrète 5 clics rapides pour l'admin -->
+    <div class="footer-bottom" id="adminSecretTrigger" style="cursor:pointer; user-select:none;">
+      © 2026 Live Makeup — Tous droits réservés.
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    // 1. Déclencheur secret Admin : 5 clics rapides sur le copyright en bas de page
+    (function() {
+      const trigger = document.getElementById('adminSecretTrigger');
+      let clics = 0;
+      let timer = null;
+      if (trigger) {
+        trigger.addEventListener('click', function() {
+          clics++;
+          clearTimeout(timer);
+          if (clics >= 5) {
+            clics = 0;
+            window.location.href = '/admin.html';
+          } else {
+            timer = setTimeout(() => { clics = 0; }, 1500);
+          }
+        });
+      }
+    })();
+
+    // 2. Chargement et publication des avis clients (connecté à /api/avis de votre serveur)
+    async function chargerAvis() {
+      try {
+        const r = await fetch('/api/avis');
+        if (!r.ok) return;
+        const avis = await r.json();
+        if (Array.isArray(avis) && avis.length > 0) {
+          const container = document.getElementById('listeAvis');
+          container.innerHTML = avis.map(a => `
+            <div class="avis-card">
+              <div class="avis-stars">${'★'.repeat(a.note || 5)}${'☆'.repeat(5 - (a.note || 5))}</div>
+              <p style="font-size:0.92rem; margin-bottom:8px;">« ${typeof escapeHtml === 'function' ? escapeHtml(a.commentaire) : a.commentaire} »</p>
+              <strong style="font-size:0.85rem; color:var(--muted);">— ${typeof escapeHtml === 'function' ? escapeHtml(a.auteur) : a.auteur}</strong>
+            </div>
+          `).join('');
+        }
+      } catch (e) {}
+    }
+
+    async function publierAvis() {
+      const auteur = document.getElementById('avisAuteur').value.trim();
+      const note = parseInt(document.getElementById('avisNote').value, 10);
+      const commentaire = document.getElementById('avisCommentaire').value.trim();
+      if (!auteur || !commentaire) { alert('Merci de remplir ton prénom et ton commentaire.'); return; }
+      try {
+        const r = await fetch('/api/avis', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ auteur, note, commentaire })
+        });
+        if (r.ok) {
+          document.getElementById('avisAuteur').value = '';
+          document.getElementById('avisCommentaire').value = '';
+          document.getElementById('avisMsg').textContent = 'Merci ! Ton avis a bien été publié.';
+          chargerAvis();
+        }
+      } catch (e) {}
+    }
+
+    chargerAvis();
+  </script>
+</body>
+</html>
