@@ -99,15 +99,17 @@
       const visible = products.filter(p => p.mode !== 'live' && p.stock > 0).slice(0, 4);
       const grid = document.getElementById('homeProductsGrid');
       if (!visible.length) { grid.innerHTML = '<p style="color:#71717a;">Nouveautés bientôt disponibles !</p>'; return; }
-      grid.innerHTML = visible.map(p => `
+      grid.innerHTML = visible.map(p => {
+        const secours = getPhotoSecours(p.nom);
+        return `
         <article class="product-card">
-          <a href="/produit.html?id=${encodeURIComponent(p._id)}"><img src="${getSafeImage(p.imageUrl)}" alt="${escapeHtml(p.nom)}" class="product-img"></a>
+          <a href="/produit.html?id=${encodeURIComponent(p._id)}"><img src="${getSafeImage(p.imageUrl, p.nom)}" onerror="this.onerror=null;this.src='${secours}'" alt="${escapeHtml(p.nom)}" class="product-img"></a>
           <div class="product-info">
             <div><div class="product-title">${escapeHtml(p.nom)}</div><div class="product-price">${formatPrix(p.prixCentimes)}</div></div>
             <a href="/produit.html?id=${encodeURIComponent(p._id)}" class="btn-secondary" style="padding:10px; font-size:0.9rem;">Voir le produit</a>
           </div>
-        </article>
-      `).join('');
+        </article>`;
+      }).join('');
     }).catch(() => { document.getElementById('homeProductsGrid').innerHTML = '<p style="color:#71717a;">Impossible de charger les produits.</p>'; });
   </script>
 </body>
