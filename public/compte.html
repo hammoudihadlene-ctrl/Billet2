@@ -11,9 +11,13 @@
     :root { --primary: #e11d48; --primary-hover: #be123c; --secondary: #18181b; --bg: #fafafa; --border: #e4e4e7; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--secondary); }
+    
     header { background: #fff; padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .logo { font-weight: 800; font-size: 1.2rem; text-decoration: none; color: var(--secondary); }
-    .logo span { color: var(--primary); }
+    .brand-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-icon { width: 34px; height: 34px; background: linear-gradient(135deg, #e11d48, #fb7185); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; }
+    .brand-title { font-size: 1.2rem; font-weight: 800; color: var(--secondary); }
+    .brand-title span { color: var(--primary); }
+
     .container { max-width: 440px; margin: 36px auto; padding: 0 20px; }
     .card { background: #fff; padding: 28px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 20px; }
     h2 { font-weight: 800; margin-bottom: 16px; }
@@ -28,7 +32,10 @@
 </head>
 <body>
   <header>
-    <a href="/index.html" class="logo">LIVE <span>MAKEUP</span></a>
+    <a href="/index.html" class="brand-logo">
+      <div class="brand-icon">💄</div>
+      <span class="brand-title">LIVE <span>MAKEUP</span></span>
+    </a>
     <a href="/index.html" style="text-decoration:none; color:#52525b; font-weight:600;">← Accueil</a>
   </header>
 
