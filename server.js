@@ -256,3 +256,55 @@ app.post('/api/acheter-panier', limitePaiement, async (req, res) => {
       line_items,
       mode: 'payment',
       metadata: { panier_json: JSON.stringify(itemsMeta) },
+      shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] },
+      success_url: process.env.BASE_URL + '/boutique.html?paiement=succes',
+      cancel_url: process.env.BASE_URL + '/boutique.html'
+    });
+    res.json({ url: session.url });
+  } catch (err) { res.status(500).json({ erreur: 'Erreur paiement' }); }
+});
+
+// --- WEBHOOK STRIPE ---
+app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  if (!stripe) return res.status(500).send('Stripe non configuré');
+  const sig = req.headers['stripe-signature'];
+  let event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+  } catch (err) {
+    return res.status(400).send('Webhook Error');
+  }
+
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object;
+    const numero = session.metadata?.numero_commande;
+    const panierJson = session.metadata?.panier_json;
+
+    try {
+      if (numero) {
+        const commande = await Commande.findOne({ numero }).populate('produitId');
+        if (commande && commande.statut !== 'payee') {
+          const majStock = await Produit.findOneAndUpdate(
+            { _id: commande.produitId._id, stock: { $gte: commande.quantite } },
+            { $inc: { stock: -commande.quantite } },
+            { new: true }
+          );
+          if (majStock) {
+            commande.statut = 'payee';
+            commande.payeLe = new Date();
+            await commande.save();
+          }
+        }
+      } else if (panierJson) {
+        const items = JSON.parse(panierJson);
+        for (const item of items) {
+          await Produit.findOneAndUpdate(
+            { _id: item.id, stock: { $gte: item.qte } },
+            { $inc: { stock: -item.qte } }
+          );
+        }
+      }
+    } catch (err) { console.error(err); }
+  }
+  res.json({ received: true });
+});
