@@ -8,21 +8,27 @@
     :root { --bleu:#0055A4; --blanc:#FFFFFF; --rouge:#EF4135; --gris:#F4F6F8; --texte:#1a1a1a; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--gris); color:var(--texte); padding:20px; }
+    
     .nav { display:flex; justify-content:space-between; margin-bottom:20px; font-size:14px; max-width:420px; margin:0 auto 20px auto; }
     .nav a { color:var(--bleu); text-decoration:none; font-weight:600; }
+    
     .bandeau { display:flex; height:6px; max-width:420px; margin:0 auto; border-radius:6px 6px 0 0; overflow:hidden; }
     .bandeau span { flex:1; }
     .bandeau .b { background:var(--bleu); }
     .bandeau .w { background:var(--blanc); border-top:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; }
     .bandeau .r { background:var(--rouge); }
+    
     .carte-accueil { background:var(--blanc); max-width:420px; margin:0 auto; border-radius:0 0 16px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:40px 30px; text-align:center; }
     .logo { font-size:26px; font-weight:700; letter-spacing:1px; margin-bottom:8px; }
     .logo .bleu { color:var(--bleu); }
     .logo .rouge { color:var(--rouge); }
     .sous-titre { color:#666; font-size:14px; margin-bottom:30px; }
-    .btn { display:block; padding:18px; font-size:16px; font-weight:600; border:none; border-radius:10px; cursor:pointer; margin-top:14px; text-decoration:none; color:var(--blanc); }
+    
+    .btn { display:block; padding:18px; font-size:16px; font-weight:600; border:none; border-radius:10px; cursor:pointer; margin-top:14px; text-decoration:none; color:var(--blanc); transition:transform 0.1s; }
     .btn-live { background:var(--rouge); }
+    .btn-live:active { transform:scale(0.98); }
     .btn-boutique { background:var(--bleu); }
+    .btn-boutique:active { transform:scale(0.98); }
     
     /* Section Produits Phares */
     .section-produits { max-width: 800px; margin: 40px auto; }
@@ -91,7 +97,6 @@
         const produits = await r.json();
         const grille = document.getElementById('produitsAccueil');
         
-        // On prend les 4 premiers produits
         const top4 = produits.slice(0, 4);
         
         if(top4.length === 0) { grille.innerHTML = '<p>Aucun produit.</p>'; return; }
