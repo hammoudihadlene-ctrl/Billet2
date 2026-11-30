@@ -4,24 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Espace Administrateur — Live Makeup</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f4f4f5; color: #18181b; }
     header { background: #18181b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .container { max-width: 1100px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
+    .container { max-width: 1100px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 390px 1fr; gap: 24px; }
     @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
     .card { background: #fff; border-radius: 14px; border: 1px solid #e4e4e7; padding: 22px; }
     h2 { font-size: 1.2rem; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #e4e4e7; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
-    input, select { width: 100%; padding: 10px; border: 1px solid #e4e4e7; border-radius: 8px; font-family: inherit; }
-    .btn-submit { width: 100%; background: #e11d48; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 8px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #e4e4e7; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
+    .live-code-row { display: flex; gap: 8px; }
+    .btn-gen { background: #18181b; color: #fff; border: none; padding: 0 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
+    .btn-gen:hover { background: #e11d48; }
+    .btn-submit { width: 100%; background: #e11d48; color: #fff; border: none; padding: 13px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; }
     .product-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; background: #fafafa; }
     .product-left { display: flex; align-items: center; gap: 12px; }
-    .product-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #e4e4e7; }
+    .product-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #fff1f2; }
+    .badge-lot { display: inline-block; background: #fef3c7; color: #b45309; font-weight: 800; font-size: 0.8rem; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
     .btn-delete { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
   </style>
 </head>
@@ -29,12 +31,12 @@
 
   <header>
     <div style="font-weight:800;">LIVE <span style="color:#e11d48;">MAKEUP</span> — Admin</div>
-    <a href="/" style="color:#fff; text-decoration:none; font-size:0.9rem;">← Voir le site</a>
+    <a href="/index.html" style="color:#fff; text-decoration:none; font-size:0.9rem;">← Voir le site</a>
   </header>
 
   <main class="container">
     <section class="card">
-      <h2>➕ Ajouter un produit</h2>
+      <h2>➕ Ajouter un produit / Lot LIVE</h2>
       <form id="addForm">
         <div class="form-group">
           <label>Mot de passe Admin *</label>
@@ -50,35 +52,52 @@
         </div>
         <div class="form-group">
           <label>Mode de vente *</label>
-          <select id="mode" onchange="document.getElementById('lotGroup').style.display = this.value !== 'boutique' ? 'block' : 'none'">
-            <option value="boutique">🛍 Boutique classique</option>
-            <option value="live">🎥 Lot exclusif LIVE</option>
+          <select id="mode" onchange="toggleLotField()">
+            <option value="live">🎥 Lot exclusif LIVE (avec code)</option>
+            <option value="boutique">🛍 Boutique classique uniquement</option>
             <option value="both">✨ Les deux (Live + Boutique)</option>
           </select>
         </div>
-        <div class="form-group" id="lotGroup" style="display:none;">
-          <label>Numéro de lot LIVE</label>
-          <input type="text" id="numeroLive" placeholder="Ex : LOT-12">
+        <div class="form-group" id="lotGroup">
+          <label>Code de vente en LIVE *</label>
+          <div class="live-code-row">
+            <input type="text" id="numeroLive" placeholder="Ex : LOT-12" style="text-transform:uppercase; font-weight:700;">
+            <button type="button" class="btn-gen" onclick="genererCodeLive()">🎲 Générer</button>
+          </div>
         </div>
         <div class="form-group">
           <label>Stock disponible *</label>
           <input type="number" id="stock" value="1" min="1" required>
         </div>
         <div class="form-group">
-          <label>Photo du produit (fichier) *</label>
+          <label>Photo du produit *</label>
           <input type="file" id="image" accept="image/*" required>
         </div>
-        <button type="submit" class="btn-submit">Publier sur le site</button>
+        <button type="submit" class="btn-submit">Publier maintenant</button>
       </form>
     </section>
 
     <section class="card">
-      <h2>📦 Catalogue MongoDB</h2>
+      <h2>📦 Produits & Codes LIVE actifs</h2>
       <div id="adminList">Chargement...</div>
     </section>
   </main>
 
   <script>
+    const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fff1f2'/><text x='50%25' y='55%25' font-size='32' text-anchor='middle' dominant-baseline='middle'>💄</text></svg>";
+
+    function toggleLotField() {
+      const mode = document.getElementById('mode').value;
+      document.getElementById('lotGroup').style.display = (mode !== 'boutique') ? 'block' : 'none';
+    }
+
+    function genererCodeLive() {
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      document.getElementById('numeroLive').value = 'LOT-' + randomNum;
+    }
+
+    genererCodeLive();
+
     async function loadAdminProducts() {
       const res = await fetch('/api/produits-publics');
       const products = await res.json();
@@ -91,15 +110,16 @@
 
       list.innerHTML = products.map(p => {
         const prix = (p.prixCentimes / 100).toFixed(2);
+        const img = (p.imageUrl && p.imageUrl.trim() !== '') ? p.imageUrl : FALLBACK_IMG;
         return `
           <div class="product-item">
             <div class="product-left">
-              <img src="${p.imageUrl}" class="product-thumb">
+              <img src="${img}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="product-thumb">
               <div>
                 <strong>${p.nom}</strong><br>
                 <span style="font-size:0.85rem; color:#e11d48; font-weight:700;">${prix} €</span>
-                <span style="font-size:0.8rem; color:#71717a; margin-left:6px;">Stock: ${p.stock}</span>
-                ${p.numeroLive ? `<span style="font-size:0.8rem; background:#fef3c7; padding:2px 6px; border-radius:4px; margin-left:6px;">Lot #${p.numeroLive}</span>` : ''}
+                <span style="font-size:0.8rem; color:#71717a; margin-left:6px;">Stock: ${p.stock}</span><br>
+                ${p.numeroLive ? `<span class="badge-lot">🎥 Code LIVE : ${p.numeroLive}</span>` : ''}
               </div>
             </div>
             <button class="btn-delete" onclick="deleteItem('${p._id}')">Supprimer</button>
@@ -111,7 +131,7 @@
     document.getElementById('addForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const pwd = document.getElementById('adminPwd').value;
-      const imageFile = document.getElementById('image').files;
+      const imageFile = document.getElementById('image').files[0];
       if (!imageFile) return;
 
       const formData = new FormData();
@@ -136,8 +156,8 @@
 
       document.getElementById('nom').value = '';
       document.getElementById('prixEuros').value = '';
-      document.getElementById('numeroLive').value = '';
       document.getElementById('image').value = '';
+      genererCodeLive();
       loadAdminProducts();
     });
 
