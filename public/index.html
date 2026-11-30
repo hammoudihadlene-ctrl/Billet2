@@ -3,39 +3,104 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Live Makeup</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>Live Makeup — Le maquillage en direct, livré chez vous</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+
+  <div class="announcement-bar">
+    <span class="live-dot"></span>
+    <span>Prochain LIVE ce soir à 20h30 sur TikTok & Instagram — Livraison offerte dès 49 €</span>
+  </div>
+
   <header>
     <div class="nav-container">
-      <a href="/index.html" class="brand-logo"><div class="brand-icon">💄</div><span class="brand-name">LIVE <span>MAKEUP</span></span></a>
-      <div style="display:flex; gap:10px;">
-        <a href="/compte.html" class="nav-btn">👤 Se connecter</a>
-        <a href="/lives.html" class="nav-btn">🎬 Nos Lives</a>
-      </div>
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">💄</div>
+        <div class="brand-text">
+          <span class="brand-name">LIVE <span>MAKEUP</span></span>
+          <span class="brand-sub">Beauty Shopping</span>
+        </div>
+      </a>
+      <button class="burger-btn" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
+      <nav class="nav-links" id="navMenu">
+        <a href="/live.html" class="nav-btn">🎥 Commande LIVE</a>
+        <a href="/boutique.html" class="nav-btn">🛍 Boutique</a>
+        <a href="/lives.html" class="nav-btn">🎬 Replays</a>
+        <a href="/compte.html" class="nav-btn nav-btn-outline">👤 Mon Compte</a>
+        <a href="/admin.html" class="nav-btn nav-btn-admin">🔐 Admin</a>
+      </nav>
     </div>
   </header>
 
-  <main class="container" style="text-align:center; margin-top:40px;">
-    <h1 style="margin-bottom:10px;">Bienvenue sur Live Makeup</h1>
-    <p style="color:#52525b; margin-bottom:30px;">Choisis ton mode d'achat</p>
+  <main class="container" style="text-align:center;">
+    <span style="display:inline-block; background:#fff1f2; color:#e11d48; font-weight:700; font-size:0.85rem; padding:6px 14px; border-radius:99px; margin-bottom:14px;">✨ Ventes privées & Conseils beauté en direct</span>
+    <h1 style="font-size:clamp(1.9rem, 5vw, 3rem); font-weight:800; line-height:1.15; margin-bottom:14px;">Choisis ton mode d'achat</h1>
+    <p style="color:#52525b; max-width:600px; margin:0 auto 32px;">Tu as réservé un produit pendant notre live ? Entre ton code commande pour régler, ou parcours librement notre catalogue.</p>
 
-    <div style="display:flex; flex-direction:column; gap:15px; max-width:400px; margin:0 auto;">
-      <a href="/live.html" class="btn-primary" style="font-size:1.1rem; padding:20px;">🎥 Commande LIVE</a>
-      <a href="/boutique.html" class="btn-secondary" style="font-size:1.1rem; padding:20px;">🛍 Voir toute la Boutique</a>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; max-width:860px; margin:0 auto 56px; text-align:left;">
+      <div class="card" style="border:2px solid #e11d48; background:linear-gradient(to bottom right, #fff, #fff1f2); display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="font-size:2rem; margin-bottom:10px;">🎥</div>
+          <h2 style="margin-bottom:8px;">Commande LIVE</h2>
+          <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">J'ai participé au direct et j'ai reçu un code commande (réservé pendant 2h).</p>
+        </div>
+        <a href="/live.html" class="btn-primary">Saisir mon code LIVE →</a>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="font-size:2rem; margin-bottom:10px;">🛍</div>
+          <h2 style="margin-bottom:8px;">Boutique en ligne</h2>
+          <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Je souhaite découvrir tous les produits de maquillage disponibles immédiatement en stock.</p>
+        </div>
+        <a href="/boutique.html" class="btn-secondary">Parcourir la boutique →</a>
+      </div>
     </div>
 
-    <h2 style="margin-top:60px; margin-bottom:20px;">✨ Nos Best-Sellers ✨</h2>
-    <div class="products-grid" id="homeProductsGrid"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; text-align:left;">
+      <h2>Les indispensables du moment</h2>
+      <a href="/boutique.html" style="color:#e11d48; font-weight:700;">Tout voir →</a>
+    </div>
+    <div class="products-grid" id="homeProductsGrid" style="text-align:left;"></div>
   </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>LIVE MAKEUP</h3>
+        <p>Ventes de maquillage en direct et boutique beauté en ligne. Produits authentiques, expédition sous 24/48h.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <a href="/live.html">🎥 Valider une Commande LIVE</a>
+        <a href="/boutique.html">🛍 Boutique en ligne</a>
+        <a href="/lives.html">🎬 Vidéos & Replays</a>
+        <a href="/compte.html">👤 Mon Compte</a>
+      </div>
+      <div class="footer-col">
+        <h3>Règles de retour & Hygiène</h3>
+        <p>Retour possible sous <strong>14 jours</strong> sur les produits non ouverts.</p>
+        <p>Par mesure d'hygiène (Art. L221-28), tout produit cosmétique descellé ou ouvert ne peut être repris ni échangé.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Informations Légales</h3>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/mentions-legales.html#cgv">Conditions Générales de Vente (CGV)</a>
+        <a href="/mentions-legales.html#retours">Politique de retour complète</a>
+        <a href="/admin.html" style="color:#f43f5e; font-weight:700; margin-top:8px;">🔐 Espace Administrateur</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Live Makeup — Paiements sécurisés par Stripe</div>
+  </footer>
 
   <script src="/app.js"></script>
   <script>
     fetch('/api/produits-publics').then(r => r.json()).then(products => {
-      const visible = products.filter(p => p.stock > 0).slice(0, 4);
+      const visible = products.filter(p => p.mode !== 'live' && p.stock > 0).slice(0, 4);
       const grid = document.getElementById('homeProductsGrid');
+      if (!visible.length) { grid.innerHTML = '<p style="color:#71717a;">Nouveautés bientôt disponibles !</p>'; return; }
       grid.innerHTML = visible.map(p => `
         <article class="product-card">
           <a href="/produit.html?id=${p._id}"><img src="${getSafeImage(p.imageUrl)}" alt="${p.nom}" class="product-img"></a>
@@ -44,7 +109,7 @@
               <div class="product-title">${p.nom}</div>
               <div class="product-price">${formatPrix(p.prixCentimes)}</div>
             </div>
-            <a href="/produit.html?id=${p._id}" class="btn-secondary" style="padding:10px; font-size:0.9rem;">Voir</a>
+            <a href="/produit.html?id=${p._id}" class="btn-secondary" style="padding:10px; font-size:0.9rem;">Voir le produit</a>
           </div>
         </article>
       `).join('');
