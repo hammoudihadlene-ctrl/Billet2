@@ -3,39 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Produit — Live Makeup</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>Détail Produit — Live Makeup</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header>
     <div class="nav-container">
-      <a href="/index.html" class="brand-logo"><div class="brand-icon">💄</div><span class="brand-name">LIVE <span>MAKEUP</span></span></a>
-      <a href="/boutique.html" class="nav-btn">← Boutique</a>
+      <a href="/index.html" class="brand-logo">
+        <div class="brand-icon">💄</div>
+        <div class="brand-text">
+          <span class="brand-name">LIVE <span>MAKEUP</span></span>
+          <span class="brand-sub">Beauty Shopping</span>
+        </div>
+      </a>
+      <a href="/boutique.html" class="nav-btn">← Retour à la boutique</a>
     </div>
   </header>
-  <main class="container" style="max-width:600px;">
+
+  <main class="container" style="max-width:620px;">
     <div id="ficheProduit" class="card" style="text-align:center;">
       <p>Chargement...</p>
     </div>
   </main>
+
+  <footer>
+    <div class="footer-bottom">© 2026 Live Makeup — Paiements sécurisés par Stripe · <a href="/mentions-legales.html" style="color:#fda4af;">Mentions légales & CGV</a></div>
+  </footer>
+
   <script src="/app.js"></script>
   <script>
     async function charger() {
       const id = new URLSearchParams(window.location.search).get('id');
-      if(!id) { document.getElementById('ficheProduit').innerHTML = "<p>Produit introuvable.</p>"; return; }
+      const box = document.getElementById('ficheProduit');
+      if (!id) { box.innerHTML = '<p>Produit introuvable.</p>'; return; }
       try {
-        const r = await fetch('/api/produit/' + id);
+        const r = await fetch('/api/produit/' + encodeURIComponent(id));
         const p = await r.json();
-        document.getElementById('ficheProduit').innerHTML = `
-          <img src="${getSafeImage(p.imageUrl)}" style="width:100%; height:300px; object-fit:cover; border-radius:12px; margin-bottom:20px;">
-          <h1 style="margin-bottom:10px;">${p.nom}</h1>
-          <div style="font-size:1.5rem; font-weight:800; color:#e11d48; margin-bottom:15px;">${formatPrix(p.prixCentimes)}</div>
-          <p style="color:#52525b; margin-bottom:20px;">${p.description || 'Magnifique produit de maquillage.'}</p>
-          <p style="font-weight:bold; margin-bottom:20px; color:${p.stock > 0 ? '#16a34a' : '#dc2626'};">${p.stock > 0 ? 'En stock (' + p.stock + ')' : 'Rupture de stock'}</p>
-          <button onclick="ajouterAuPanier('${p._id}')" class="btn-primary" ${p.stock <= 0 ? 'disabled' : ''}>Ajouter au panier</button>
+        if (!r.ok) { box.innerHTML = '<p>Produit introuvable.</p>'; return; }
+
+        document.title = p.nom + ' — Live Makeup';
+        box.innerHTML = `
+          <img src="${getSafeImage(p.imageUrl)}" alt="${escapeHtml(p.nom)}" style="width:100%; height:320px; object-fit:cover; border-radius:12px; margin-bottom:20px;">
+          <h1 style="margin-bottom:10px; font-weight:800;">${escapeHtml(p.nom)}</h1>
+          <div style="font-size:1.6rem; font-weight:800; color:#e11d48; margin-bottom:15px;">${formatPrix(p.prixCentimes)}</div>
+          <p style="color:#52525b; margin-bottom:20px;">${escapeHtml(p.description || 'Produit de maquillage authentique sélectionné pour nos lives.')}</p>
+          <p style="font-weight:700; margin-bottom:20px; color:${p.stock > 0 ? '#16a34a' : '#dc2626'};">
+            ${p.stock > 0 ? 'En stock (' + p.stock + ' disponible(s))' : 'Rupture de stock'}
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button onclick="ajouterAuPanier('${p._id}')" class="btn-primary" style="width:100%;" ${p.stock <= 0 ? 'disabled' : ''}>
+              ${p.stock > 0 ? '+ Ajouter au panier' : 'Épuisé'}
+            </button>
+            <a href="/boutique.html" class="btn-secondary" style="width:100%;">Voir mon panier / Continuer mes achats</a>
+          </div>
         `;
-      } catch(e) { document.getElementById('ficheProduit').innerHTML = "<p>Erreur de chargement.</p>"; }
+      } catch (e) {
+        box.innerHTML = '<p>Erreur de chargement.</p>';
+      }
     }
     charger();
   </script>
