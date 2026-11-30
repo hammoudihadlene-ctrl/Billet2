@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Makeup — Le maquillage en direct, livré chez vous</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
       --primary: #e11d48;
@@ -72,7 +70,7 @@
     .products-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
     .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
     .product-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
-    .product-img { width: 100%; height: 210px; object-fit: cover; background: #fff1f2; }
+    .product-img { width: 100%; height: 210px; object-fit: cover; background: #fff1f2; display: block; }
     .product-info { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
     .product-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
     .product-price { color: var(--primary); font-weight: 800; font-size: 1.1rem; margin-bottom: 12px; }
@@ -149,3 +147,4 @@
         <div class="choice-card">
           <div>
             <div class="card-icon">🛍</div>
+            <h2>Boutique en ligne</h2>
