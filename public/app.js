@@ -1,15 +1,28 @@
-const FALLBACK_IMG = 'https://unsplash.com';
+const PHOTOS_SECOURS = [
+  'https://unsplash.com',
+  'https://unsplash.com',
+  'https://unsplash.com',
+  'https://unsplash.com',
+  'https://unsplash.com',
+  'https://unsplash.com'
+];
+
+function getPhotoSecours(seed) {
+  const s = String(seed || '');
+  let hash = 0;
+  for (let i = 0; i < s.length; i++) hash = (hash + s.charCodeAt(i)) % PHOTOS_SECOURS.length;
+  return PHOTOS_SECOURS[hash];
+}
 
 function formatPrix(centimes) {
   return (Number(centimes || 0) / 100).toFixed(2).replace('.', ',') + ' €';
 }
 
-function getSafeImage(url) {
-  if (!url || typeof url !== 'string') return FALLBACK_IMG;
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) {
+function getSafeImage(url, nomProduit) {
+  if (url && typeof url === 'string' && (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/'))) {
     return url;
   }
-  return FALLBACK_IMG;
+  return getPhotoSecours(nomProduit);
 }
 
 function escapeHtml(str) {
@@ -41,13 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
     document.body.appendChild(banner);
-    document.getElementById('acceptCookies').onclick = () => {
-      localStorage.setItem('rgpd_consent', 'accepted');
-      banner.remove();
-    };
-    document.getElementById('refuseCookies').onclick = () => {
-      localStorage.setItem('rgpd_consent', 'refused');
-      banner.remove();
-    };
+    document.getElementById('acceptCookies').onclick = () => { localStorage.setItem('rgpd_consent', 'accepted'); banner.remove(); };
+    document.getElementById('refuseCookies').onclick = () => { localStorage.setItem('rgpd_consent', 'refused'); banner.remove(); };
   }
 });
