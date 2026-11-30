@@ -13,12 +13,12 @@ const PORT = process.env.PORT || 3000;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Makeup2026!';
 
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 }
+  limits: { fileSize: 10 * 1024 * 1024 }
 });
 
 mongoose.connect(process.env.MONGODB_URI)
@@ -34,6 +34,7 @@ const produitSchema = new mongoose.Schema({
   description: { type: String, default: '' },
   mode: { type: String, enum: ['boutique', 'live', 'both'], default: 'boutique' },
   numeroLive: { type: String, default: '' },
+  nomCliente: { type: String, default: '' },
   actif: { type: Boolean, default: true }
 }, { timestamps: true });
 
@@ -83,7 +84,7 @@ app.get('/api/live/:numero', async (req, res) => {
   try {
     const code = req.params.numero.trim().toUpperCase();
     const p = await Produit.findOne({ numeroLive: code, actif: true, stock: { $gt: 0 } });
-    if (!p) return res.status(404).json({ erreur: 'Numéro de lot introuvable ou déjà vendu.' });
+    if (!p) return res.status(404).json({ erreur: 'Code commande LIVE introuvable ou déjà réglé.' });
     res.json(p);
   } catch (e) {
     res.status(500).json({ erreur: 'Erreur recherche lot' });
@@ -98,7 +99,7 @@ app.post('/api/acheter-panier', async (req, res) => {
       return res.status(400).json({ erreur: 'Votre panier est vide.' });
     }
     if (!stripe) {
-      return res.status(500).json({ erreur: 'Clé Stripe non configurée sur Render.' });
+      return res.status(500).json({ erreur: 'Clé Stripe (STRIPE_SECRET_KEY) non configurée sur Render.' });
     }
 
     const lineItems = [];
@@ -107,12 +108,14 @@ app.post('/api/acheter-panier', async (req, res) => {
       if (!prod || prod.stock < item.quantite) {
         return res.status(400).json({ erreur: `Stock insuffisant pour ${prod ? prod.nom : 'un article'}.` });
       }
+      const titre = prod.numeroLive
+        ? `[LIVE #${prod.numeroLive}${prod.nomCliente ? ' - ' + prod.nomCliente : ''}] ${prod.nom}`
+        : prod.nom;
+
       lineItems.push({
         price_data: {
           currency: 'eur',
-          product_data: {
-            name: prod.numeroLive ? `[LIVE #${prod.numeroLive}] ${prod.nom}` : prod.nom,
-          },
+          product_data: { name: titre },
           unit_amount: prod.prixCentimes,
         },
         quantity: item.quantite,
@@ -142,7 +145,7 @@ app.post('/api/client/inscription', async (req, res) => {
     const { nom, email, motDePasse } = req.body;
     if (!nom || !email || !motDePasse) return res.status(400).json({ erreur: 'Tous les champs sont requis.' });
 
-    const existe = await Client.findOne({ email: email.toLowerCase() });
+    const existe = await Client.findOne({ email: email.toLowerCase().trim() });
     if (existe) return res.status(400).json({ erreur: 'Cet email est déjà utilisé.' });
 
     const client = await Client.create({
@@ -169,18 +172,19 @@ app.post('/api/client/connexion', async (req, res) => {
   }
 });
 
-// --- ADMIN ---
+// --- ADMIN : AJOUT PRODUIT BOUTIQUE OU COMMANDE LIVE ---
 app.post('/api/admin/produits', checkAdmin, upload.single('image'), async (req, res) => {
   try {
-    const { nom, prixEuros, mode, numeroLive, stock, description } = req.body;
+    const { nom, prixEuros, mode, numeroLive, nomCliente, stock, description, imageBase64 } = req.body;
     if (!nom || !prixEuros) {
       return res.status(400).json({ erreur: 'Le nom et le prix sont obligatoires.' });
     }
 
     let finalImage = '';
-    if (req.file) {
-      const base64 = req.file.buffer.toString('base64');
-      finalImage = `data:${req.file.mimetype};base64,${base64}`;
+    if (imageBase64 && imageBase64.startsWith('data:image/')) {
+      finalImage = imageBase64;
+    } else if (req.file) {
+      finalImage = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
     }
 
     const prixCentimes = Math.round(parseFloat(prixEuros) * 100);
@@ -192,24 +196,29 @@ app.post('/api/admin/produits', checkAdmin, upload.single('image'), async (req, 
       description: description ? description.trim() : '',
       mode: mode || 'boutique',
       numeroLive: numeroLive ? numeroLive.trim().toUpperCase() : '',
+      nomCliente: nomCliente ? nomCliente.trim() : '',
       actif: true
     });
 
     res.status(201).json(nouveau);
   } catch (e) {
     console.error(e);
-    res.status(500).json({ erreur: 'Erreur lors de l’ajout du produit.' });
+    res.status(500).json({ erreur: 'Erreur lors de l’ajout.' });
   }
 });
 
 app.delete('/api/admin/produits/:id', checkAdmin, async (req, res) => {
   try {
     const prod = await Produit.findByIdAndDelete(req.params.id);
-    if (!prod) return res.status(404).json({ erreur: 'Produit introuvable.' });
+    if (!prod) return res.status(404).json({ erreur: 'Introuvable.' });
     res.json({ success: true });
   } catch (e) {
-    res.status(500).json({ erreur: 'Erreur lors de la suppression.' });
+    res.status(500).json({ erreur: 'Erreur suppression.' });
   }
+});
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(PORT, () => console.log(`🚀 Serveur Live Makeup démarré sur le port ${PORT}`));
