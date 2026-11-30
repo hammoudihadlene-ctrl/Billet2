@@ -4,117 +4,51 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Makeup</title>
-  <style>
-    :root { --bleu:#0055A4; --blanc:#FFFFFF; --rouge:#EF4135; --gris:#F4F6F8; --texte:#1a1a1a; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--gris); color:var(--texte); padding:20px; }
-    
-    .nav { display:flex; justify-content:space-between; margin-bottom:20px; font-size:14px; max-width:420px; margin:0 auto 20px auto; }
-    .nav a { color:var(--bleu); text-decoration:none; font-weight:600; }
-    
-    .bandeau { display:flex; height:6px; max-width:420px; margin:0 auto; border-radius:6px 6px 0 0; overflow:hidden; }
-    .bandeau span { flex:1; }
-    .bandeau .b { background:var(--bleu); }
-    .bandeau .w { background:var(--blanc); border-top:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; }
-    .bandeau .r { background:var(--rouge); }
-    
-    .carte-accueil { background:var(--blanc); max-width:420px; margin:0 auto; border-radius:0 0 16px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.08); padding:40px 30px; text-align:center; }
-    .logo { font-size:26px; font-weight:700; letter-spacing:1px; margin-bottom:8px; }
-    .logo .bleu { color:var(--bleu); }
-    .logo .rouge { color:var(--rouge); }
-    .sous-titre { color:#666; font-size:14px; margin-bottom:30px; }
-    
-    .btn { display:block; padding:18px; font-size:16px; font-weight:600; border:none; border-radius:10px; cursor:pointer; margin-top:14px; text-decoration:none; color:var(--blanc); transition:transform 0.1s; }
-    .btn-live { background:var(--rouge); }
-    .btn-live:active { transform:scale(0.98); }
-    .btn-boutique { background:var(--bleu); }
-    .btn-boutique:active { transform:scale(0.98); }
-    
-    /* Section Produits Phares */
-    .section-produits { max-width: 800px; margin: 40px auto; }
-    .titre-section { text-align: center; font-size: 20px; margin-bottom: 20px; color: var(--bleu); }
-    .grille-accueil { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
-    .mini-produit { background: white; border-radius: 10px; padding: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-    .mini-produit img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
-    .mini-produit .nom { font-size: 13px; font-weight: bold; margin-bottom: 5px; }
-    .mini-produit .prix { color: var(--bleu); font-weight: bold; font-size: 14px; }
-
-    /* Footer */
-    .footer-complet { max-width: 800px; margin: 40px auto 20px auto; background: white; padding: 20px; border-radius: 10px; font-size: 12px; color: #666; }
-    .footer-complet h3 { font-size: 14px; color: var(--texte); margin-bottom: 10px; }
-    .footer-complet a { color: var(--bleu); text-decoration: none; display: block; margin-bottom: 5px; }
-    .mentions { border-top: 1px solid #eee; margin-top: 15px; padding-top: 15px; text-align: center; font-size: 11px; color: #aaa; }
-    .lien-admin { display:block; margin-top:20px; font-size:10px; color:#ccc; text-decoration:none; text-align: center; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="nav">
-    <a href="/client.html">👤 Se connecter</a>
-    <a href="/videos.html">🎬 Nos Lives</a>
-  </div>
-
-  <div class="bandeau"><span class="b"></span><span class="w"></span><span class="r"></span></div>
-  <div class="carte-accueil">
-    <div class="logo"><span class="bleu">LIVE</span> <span class="rouge">MAKEUP</span></div>
-    <div class="sous-titre">Choisis ton mode d'achat</div>
-    <a href="/live.html" class="btn btn-live">🎥 Commande LIVE</a>
-    <a href="/boutique.html" class="btn btn-boutique">🛍️ Voir toute la Boutique</a>
-  </div>
-
-  <!-- SECTION 4 PRODUITS -->
-  <div class="section-produits">
-    <h2 class="titre-section">✨ Nos Best-Sellers ✨</h2>
-    <div class="grille-accueil" id="produitsAccueil">
-      <p style="text-align:center; grid-column:1/-1;">Chargement...</p>
+  <header>
+    <div class="nav-container">
+      <a href="/index.html" class="brand-logo"><div class="brand-icon">💄</div><span class="brand-name">LIVE <span>MAKEUP</span></span></a>
+      <div style="display:flex; gap:10px;">
+        <a href="/compte.html" class="nav-btn">👤 Se connecter</a>
+        <a href="/lives.html" class="nav-btn">🎬 Nos Lives</a>
+      </div>
     </div>
-  </div>
+  </header>
 
-  <!-- FOOTER COMPLET -->
-  <div class="footer-complet">
-    <h3>Informations & Aide</h3>
-    <a href="/mentions-legales.html">Mentions légales</a>
-    <a href="/mentions-legales.html#cgv">Conditions Générales de Vente (CGV)</a>
-    <a href="/mentions-legales.html#retours">Politique de Retour et Remboursement</a>
-    <a href="/mentions-legales.html#rgpd">Politique de Confidentialité (RGPD)</a>
-    
-    <div class="mentions">
-      © 2026 Live Makeup — Tous droits réservés.<br>
-      Paiement 100% sécurisé via Stripe.
+  <main class="container" style="text-align:center; margin-top:40px;">
+    <h1 style="margin-bottom:10px;">Bienvenue sur Live Makeup</h1>
+    <p style="color:#52525b; margin-bottom:30px;">Choisis ton mode d'achat</p>
+
+    <div style="display:flex; flex-direction:column; gap:15px; max-width:400px; margin:0 auto;">
+      <a href="/live.html" class="btn-primary" style="font-size:1.1rem; padding:20px;">🎥 Commande LIVE</a>
+      <a href="/boutique.html" class="btn-secondary" style="font-size:1.1rem; padding:20px;">🛍 Voir toute la Boutique</a>
     </div>
-    <a href="/admin" class="lien-admin">Espace Administrateur</a>
-  </div>
 
+    <h2 style="margin-top:60px; margin-bottom:20px;">✨ Nos Best-Sellers ✨</h2>
+    <div class="products-grid" id="homeProductsGrid"></div>
+  </main>
+
+  <script src="/app.js"></script>
   <script>
-    function getImageUrl(nom) {
-      if (nom.includes("Palette") || nom.includes("Fard")) return "https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=500";
-      if (nom.includes("Lèvres") || nom.includes("Gloss") || nom.includes("Rouge")) return "https://images.pexels.com/photos/1115128/pexels-photo-1115128.jpeg?auto=compress&cs=tinysrgb&w=500";
-      return "https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=500";
-    }
-
-    async function chargerProduitsAccueil() {
-      try {
-        const r = await fetch('/api/produits-publics');
-        const produits = await r.json();
-        const grille = document.getElementById('produitsAccueil');
-        
-        const top4 = produits.slice(0, 4);
-        
-        if(top4.length === 0) { grille.innerHTML = '<p>Aucun produit.</p>'; return; }
-
-        grille.innerHTML = top4.map(p => {
-          const img = p.imageUrl ? p.imageUrl : getImageUrl(p.nom);
-          return `<a href="/produit.html?id=${p._id}" style="text-decoration:none; color:inherit;">
-            <div class="mini-produit">
-              <img src="${img}">
-              <div class="nom">${p.nom}</div>
-              <div class="prix">${(p.prixCentimes/100).toFixed(2)} €</div>
+    fetch('/api/produits-publics').then(r => r.json()).then(products => {
+      const visible = products.filter(p => p.stock > 0).slice(0, 4);
+      const grid = document.getElementById('homeProductsGrid');
+      grid.innerHTML = visible.map(p => `
+        <article class="product-card">
+          <a href="/produit.html?id=${p._id}"><img src="${getSafeImage(p.imageUrl)}" alt="${p.nom}" class="product-img"></a>
+          <div class="product-info">
+            <div>
+              <div class="product-title">${p.nom}</div>
+              <div class="product-price">${formatPrix(p.prixCentimes)}</div>
             </div>
-          </a>`;
-        }).join('');
-      } catch(e) { console.log(e); }
-    }
-
-    chargerProduitsAccueil();
+            <a href="/produit.html?id=${p._id}" class="btn-secondary" style="padding:10px; font-size:0.9rem;">Voir</a>
+          </div>
+        </article>
+      `).join('');
+    });
   </script>
 </body>
 </html>
