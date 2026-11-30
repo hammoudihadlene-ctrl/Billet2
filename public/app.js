@@ -43,6 +43,7 @@ function ajouterAuPanier(id) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Bannière RGPD
   if (!localStorage.getItem('rgpd_consent')) {
     const banner = document.createElement('div');
     banner.className = 'cookie-banner';
@@ -56,5 +57,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(banner);
     document.getElementById('acceptCookies').onclick = () => { localStorage.setItem('rgpd_consent', 'accepted'); banner.remove(); };
     document.getElementById('refuseCookies').onclick = () => { localStorage.setItem('rgpd_consent', 'refused'); banner.remove(); };
+  }
+
+  // Accès Admin discret : 5 appuis rapides sur le logo 💄
+  const logo = document.querySelector('.brand-logo');
+  if (logo) {
+    let clics = 0, timer;
+    logo.addEventListener('click', (e) => {
+      clics++;
+      clearTimeout(timer);
+      if (clics >= 5) {
+        e.preventDefault();
+        window.location.href = '/admin.html';
+      }
+      timer = setTimeout(() => { clics = 0; }, 1500);
+    });
   }
 });
