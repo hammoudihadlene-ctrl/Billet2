@@ -3,181 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Espace Administrateur — Live Makeup</title>
+  <title>Valider ma Commande LIVE — Live Makeup</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f4f4f5; color: #18181b; }
-    header { background: #18181b; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .container { max-width: 1100px; margin: 28px auto; padding: 0 20px; display: grid; grid-template-columns: 390px 1fr; gap: 24px; }
-    @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
-    .card { background: #fff; border-radius: 14px; border: 1px solid #e4e4e7; padding: 22px; }
-    h2 { font-size: 1.2rem; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 1px solid #e4e4e7; }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
-    input, select { width: 100%; padding: 10px; border: 1px solid #e4e4e7; border-radius: 8px; font-family: inherit; font-size: 0.95rem; }
-    .live-code-row { display: flex; gap: 8px; }
-    .btn-gen { background: #18181b; color: #fff; border: none; padding: 0 14px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
-    .btn-gen:hover { background: #e11d48; }
-    .btn-submit { width: 100%; background: #e11d48; color: #fff; border: none; padding: 13px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; }
-    .product-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid #e4e4e7; border-radius: 10px; margin-bottom: 10px; background: #fafafa; }
-    .product-left { display: flex; align-items: center; gap: 12px; }
-    .product-thumb { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; background: #fff1f2; }
-    .badge-lot { display: inline-block; background: #fef3c7; color: #b45309; font-weight: 800; font-size: 0.8rem; padding: 2px 8px; border-radius: 6px; margin-top: 4px; }
-    .btn-delete { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fafafa; color: #18181b; margin: 0; padding: 20px; }
+    .container { max-width: 460px; margin: 36px auto; background: #fff; padding: 28px; border-radius: 16px; border: 1px solid #e4e4e7; text-align: center; }
+    h1 { font-size: 1.6rem; font-weight: 800; margin-bottom: 8px; }
+    p { color: #52525b; font-size: 0.95rem; margin-bottom: 24px; }
+    input { width: 100%; padding: 14px; font-size: 1.2rem; text-align: center; font-weight: 700; text-transform: uppercase; border: 2px solid #e4e4e7; border-radius: 12px; margin-bottom: 14px; box-sizing: border-box; }
+    input:focus { outline: none; border-color: #e11d48; }
+    button { width: 100%; background: #e11d48; color: #fff; border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit; }
+    button:hover { background: #be123c; }
+    .result-card { margin-top: 24px; padding: 16px; border: 1px solid #fecdd3; background: #fff1f2; border-radius: 12px; display: none; text-align: left; }
+    .result-card img { width: 100%; height: 210px; object-fit: cover; border-radius: 8px; margin-bottom: 12px; }
+    .back { display: inline-block; margin-top: 20px; color: #52525b; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
   </style>
 </head>
 <body>
+  <div class="container">
+    <h1>🎥 Commande LIVE</h1>
+    <p>Entre le numéro de lot qui t'a été attribué pendant le direct.</p>
+    <input type="text" id="lotInput" placeholder="Ex : LOT-123">
+    <button onclick="searchLot()">Rechercher mon article</button>
 
-  <header>
-    <div style="font-weight:800;">LIVE <span style="color:#e11d48;">MAKEUP</span> — Admin</div>
-    <a href="/index.html" style="color:#fff; text-decoration:none; font-size:0.9rem;">← Voir le site</a>
-  </header>
+    <div id="errorMsg" style="color:#dc2626; font-weight:600; margin-top:14px;"></div>
 
-  <main class="container">
-    <section class="card">
-      <h2>➕ Ajouter un produit / Lot LIVE</h2>
-      <form id="addForm">
-        <div class="form-group">
-          <label>Mot de passe Admin *</label>
-          <input type="password" id="adminPwd" placeholder="Par défaut : Makeup2026!" required>
-        </div>
-        <div class="form-group">
-          <label>Nom du produit *</label>
-          <input type="text" id="nom" placeholder="Ex : Gloss Rose Cristal" required>
-        </div>
-        <div class="form-group">
-          <label>Prix (€) *</label>
-          <input type="number" id="prixEuros" step="0.01" placeholder="14.90" required>
-        </div>
-        <div class="form-group">
-          <label>Mode de vente *</label>
-          <select id="mode" onchange="toggleLotField()">
-            <option value="live">🎥 Lot exclusif LIVE (avec code)</option>
-            <option value="boutique">🛍 Boutique classique uniquement</option>
-            <option value="both">✨ Les deux (Live + Boutique)</option>
-          </select>
-        </div>
-        <div class="form-group" id="lotGroup">
-          <label>Code de vente en LIVE *</label>
-          <div class="live-code-row">
-            <input type="text" id="numeroLive" placeholder="Ex : LOT-12" style="text-transform:uppercase; font-weight:700;">
-            <button type="button" class="btn-gen" onclick="genererCodeLive()">🎲 Générer</button>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>Stock disponible *</label>
-          <input type="number" id="stock" value="1" min="1" required>
-        </div>
-        <div class="form-group">
-          <label>Photo du produit *</label>
-          <input type="file" id="image" accept="image/*" required>
-        </div>
-        <button type="submit" class="btn-submit">Publier maintenant</button>
-      </form>
-    </section>
+    <div class="result-card" id="resultCard">
+      <img id="resImg" src="" alt="Produit">
+      <h2 id="resName" style="font-size:1.2rem; margin:0 0 4px;"></h2>
+      <div id="resPrice" style="font-size:1.25rem; font-weight:800; color:#e11d48; margin-bottom:14px;"></div>
+      <button id="resPayBtn" style="background:#18181b;">Payer maintenant via Stripe →</button>
+    </div>
 
-    <section class="card">
-      <h2>📦 Produits & Codes LIVE actifs</h2>
-      <div id="adminList">Chargement...</div>
-    </section>
-  </main>
+    <a href="/index.html" class="back">← Retour à l'accueil</a>
+  </div>
 
   <script>
-    const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='100' height='100' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23fff1f2'/><text x='50%25' y='55%25' font-size='32' text-anchor='middle' dominant-baseline='middle'>💄</text></svg>";
+    const FALLBACK_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='400' height='400' viewBox='0 0 400 400'><rect width='400' height='400' fill='%23fff1f2'/><text x='50%25' y='48%25' font-size='64' text-anchor='middle' dominant-baseline='middle'>💄</text><text x='50%25' y='64%25' font-family='sans-serif' font-size='18' font-weight='bold' fill='%23e11d48' text-anchor='middle'>LIVE MAKEUP</text></svg>";
+    let currentLot = null;
 
-    function toggleLotField() {
-      const mode = document.getElementById('mode').value;
-      document.getElementById('lotGroup').style.display = (mode !== 'boutique') ? 'block' : 'none';
-    }
+    async function searchLot() {
+      const code = document.getElementById('lotInput').value.trim();
+      const errDiv = document.getElementById('errorMsg');
+      const card = document.getElementById('resultCard');
+      errDiv.textContent = '';
+      card.style.display = 'none';
 
-    function genererCodeLive() {
-      const randomNum = Math.floor(100 + Math.random() * 900);
-      document.getElementById('numeroLive').value = 'LOT-' + randomNum;
-    }
+      if (!code) return;
 
-    genererCodeLive();
+      try {
+        const res = await fetch('/api/live/' + encodeURIComponent(code));
+        const data = await res.json();
 
-    async function loadAdminProducts() {
-      const res = await fetch('/api/produits-publics');
-      const products = await res.json();
-      const list = document.getElementById('adminList');
+        if (!res.ok) {
+          errDiv.textContent = data.erreur || 'Numéro introuvable.';
+          return;
+        }
 
-      if (!products.length) {
-        list.innerHTML = '<p style="color:#71717a;">Aucun produit enregistré.</p>';
-        return;
+        currentLot = data;
+        document.getElementById('resImg').src = data.imageUrl || FALLBACK_IMG;
+        document.getElementById('resName').textContent = data.nom;
+        document.getElementById('resPrice').textContent = (data.prixCentimes / 100).toFixed(2).replace('.', ',') + ' €';
+        card.style.display = 'block';
+      } catch (e) {
+        errDiv.textContent = 'Erreur de connexion au serveur.';
       }
-
-      list.innerHTML = products.map(p => {
-        const prix = (p.prixCentimes / 100).toFixed(2);
-        const img = (p.imageUrl && p.imageUrl.trim() !== '') ? p.imageUrl : FALLBACK_IMG;
-        return `
-          <div class="product-item">
-            <div class="product-left">
-              <img src="${img}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="product-thumb">
-              <div>
-                <strong>${p.nom}</strong><br>
-                <span style="font-size:0.85rem; color:#e11d48; font-weight:700;">${prix} €</span>
-                <span style="font-size:0.8rem; color:#71717a; margin-left:6px;">Stock: ${p.stock}</span><br>
-                ${p.numeroLive ? `<span class="badge-lot">🎥 Code LIVE : ${p.numeroLive}</span>` : ''}
-              </div>
-            </div>
-            <button class="btn-delete" onclick="deleteItem('${p._id}')">Supprimer</button>
-          </div>
-        `;
-      }).join('');
     }
 
-    document.getElementById('addForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pwd = document.getElementById('adminPwd').value;
-      const imageFile = document.getElementById('image').files[0];
-      if (!imageFile) return;
-
-      const formData = new FormData();
-      formData.append('nom', document.getElementById('nom').value);
-      formData.append('prixEuros', document.getElementById('prixEuros').value);
-      formData.append('mode', document.getElementById('mode').value);
-      formData.append('numeroLive', document.getElementById('numeroLive').value);
-      formData.append('stock', document.getElementById('stock').value);
-      formData.append('image', imageFile);
-
-      const res = await fetch('/api/admin/produits', {
+    document.getElementById('resPayBtn').addEventListener('click', async () => {
+      if (!currentLot) return;
+      const r = await fetch('/api/acheter-panier', {
         method: 'POST',
-        headers: { 'x-admin-password': pwd },
-        body: formData
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ panier: [{ produitId: currentLot._id, quantite: 1 }] })
       });
-
-      if (!res.ok) {
-        const err = await res.json();
-        alert(err.erreur || 'Erreur lors de l’ajout.');
-        return;
-      }
-
-      document.getElementById('nom').value = '';
-      document.getElementById('prixEuros').value = '';
-      document.getElementById('image').value = '';
-      genererCodeLive();
-      loadAdminProducts();
+      const d = await r.json();
+      if (r.ok && d.url) window.location.href = d.url;
+      else alert(d.erreur || 'Erreur paiement Stripe');
     });
-
-    async function deleteItem(id) {
-      const pwd = document.getElementById('adminPwd').value || prompt('Mot de passe Admin :');
-      if (!pwd) return;
-
-      const res = await fetch('/api/admin/produits/' + id, {
-        method: 'DELETE',
-        headers: { 'x-admin-password': pwd }
-      });
-
-      if (!res.ok) {
-        alert('Mot de passe incorrect.');
-        return;
-      }
-      loadAdminProducts();
-    }
-
-    loadAdminProducts();
   </script>
 </body>
 </html>
