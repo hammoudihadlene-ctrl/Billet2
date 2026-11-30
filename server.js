@@ -34,7 +34,6 @@ const produitSchema = new mongoose.Schema({
   description: { type: String, default: '' },
   mode: { type: String, enum: ['boutique', 'live', 'both'], default: 'boutique' },
   numeroLive: { type: String, default: '' },
-  stripeLink: { type: String, default: '' },
   actif: { type: Boolean, default: true }
 }, { timestamps: true });
 
@@ -173,7 +172,7 @@ app.post('/api/client/connexion', async (req, res) => {
 // --- ADMIN ---
 app.post('/api/admin/produits', checkAdmin, upload.single('image'), async (req, res) => {
   try {
-    const { nom, prixEuros, mode, numeroLive, stock, description, imageUrlExterne } = req.body;
+    const { nom, prixEuros, mode, numeroLive, stock, description } = req.body;
     if (!nom || !prixEuros) {
       return res.status(400).json({ erreur: 'Le nom et le prix sont obligatoires.' });
     }
@@ -182,8 +181,6 @@ app.post('/api/admin/produits', checkAdmin, upload.single('image'), async (req, 
     if (req.file) {
       const base64 = req.file.buffer.toString('base64');
       finalImage = `data:${req.file.mimetype};base64,${base64}`;
-    } else if (imageUrlExterne) {
-      finalImage = imageUrlExterne.trim();
     }
 
     const prixCentimes = Math.round(parseFloat(prixEuros) * 100);
