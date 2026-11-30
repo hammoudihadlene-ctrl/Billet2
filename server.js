@@ -2,14 +2,26 @@ require('dotenv').config();
 const crypto = require('crypto');
 const express = require('express');
 const mongoose = require('mongoose');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const rateLimit = require('express-rate-limit');
+const stripe = process.env.STRIPE_SECRET_KEY
+  ? require('stripe')(process.env.STRIPE_SECRET_KEY)
+  : null;
 
 const app = express();
 
-mongoose.connect(process.env.MONGODB_URI)
-  .then(() => console.log('✅ MongoDB connecté'))
-  .catch(err => console.error('❌ MongoDB:', err));
+// Démarrage immédiat du serveur sur 0.0.0.0 pour Render
+const PORT = process.env.PORT || 10000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log('🚀 Serveur démarré sur le port ' + PORT);
+});
+
+if (process.env.MONGODB_URI) {
+  mongoose.connect(process.env.MONGODB_URI)
+    .then(() => console.log('✅ MongoDB connecté'))
+    .catch(err => console.error('❌ MongoDB:', err));
+} else {
+  console.error('❌ Variable MONGODB_URI manquante dans Environment');
+}
 
 function hashPassword(password) {
   return crypto.createHash('sha256').update(String(password)).digest('hex');
@@ -191,6 +203,7 @@ const limitePaiement = rateLimit({ windowMs: 15 * 60 * 1000, max: 15 });
 
 app.post('/api/payer-live', limitePaiement, async (req, res) => {
   try {
+    if (!stripe) return res.status(500).json({ erreur: 'Clé Stripe non configurée sur le serveur.' });
     const { code } = req.body;
     const commande = await Commande.findOne({ numero: String(code || '').toUpperCase() }).populate('produitId');
     if (!commande || !commande.produitId) return res.status(404).json({ erreur: 'Code introuvable.' });
@@ -218,6 +231,7 @@ app.post('/api/payer-live', limitePaiement, async (req, res) => {
 
 app.post('/api/acheter-panier', limitePaiement, async (req, res) => {
   try {
+    if (!stripe) return res.status(500).json({ erreur: 'Clé Stripe non configurée sur le serveur.' });
     const { panier } = req.body;
     if (!Array.isArray(panier)) return res.status(400).json({ erreur: 'Panier invalide' });
 
@@ -242,16 +256,3 @@ app.post('/api/acheter-panier', limitePaiement, async (req, res) => {
       line_items,
       mode: 'payment',
       metadata: { panier_json: JSON.stringify(itemsMeta) },
-      shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] },
-      success_url: process.env.BASE_URL + '/boutique.html?paiement=succes',
-      cancel_url: process.env.BASE_URL + '/boutique.html'
-    });
-    res.json({ url: session.url });
-  } catch (err) { res.status(500).json({ erreur: 'Erreur paiement' }); }
-});
-
-// --- WEBHOOK STRIPE ---
-app.post('/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
-  const sig = req.headers['stripe-signature'];
-  let event;
-  try {
