@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Compte — Live Makeup</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --primary: #e11d48; --primary-hover: #be123c; --secondary: #18181b; --bg: #fafafa; --border: #e4e4e7; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--secondary); }
+    header { background: #fff; padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-weight: 800; font-size: 1.2rem; text-decoration: none; color: var(--secondary); }
+    .logo span { color: var(--primary); }
+    .container { max-width: 440px; margin: 36px auto; padding: 0 20px; }
+    .card { background: #fff; padding: 28px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 20px; }
+    h2 { font-weight: 800; margin-bottom: 16px; }
+    input { width: 100%; padding: 12px 14px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.95rem; }
+    input:focus { outline: none; border-color: var(--primary); }
+    button { width: 100%; padding: 13px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit; }
+    button:hover { background: var(--primary-hover); }
+    .btn-dark { background: var(--secondary); }
+    .btn-dark:hover { background: #27272a; }
+    .msg { margin-top: 12px; font-size: 0.9rem; font-weight: 600; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/index.html" class="logo">LIVE <span>MAKEUP</span></a>
+    <a href="/index.html" style="text-decoration:none; color:#52525b; font-weight:600;">← Accueil</a>
+  </header>
+
+  <div class="container">
+    <div class="card" id="loginCard">
+      <h2>👤 Se connecter</h2>
+      <input type="email" id="login-email" placeholder="Votre email">
+      <input type="password" id="login-pass" placeholder="Votre mot de passe">
+      <button onclick="connexion()">Se connecter</button>
+      <div id="msg-login" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>✨ Créer un compte</h2>
+      <input type="text" id="reg-nom" placeholder="Votre prénom">
+      <input type="email" id="reg-email" placeholder="Votre email">
+      <input type="password" id="reg-pass" placeholder="Choisir un mot de passe">
+      <button class="btn-dark" onclick="inscription()">Créer mon compte</button>
+      <div id="msg-reg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    function showMsg(id, text, ok) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.style.color = ok ? '#16a34a' : '#dc2626';
+    }
+
+    async function inscription() {
+      const nom = document.getElementById('reg-nom').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const motDePasse = document.getElementById('reg-pass').value;
+      if (!nom || !email || !motDePasse) { showMsg('msg-reg', 'Remplis tous les champs.', false); return; }
+
+      try {
+        const r = await fetch('/api/client/inscription', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nom, email, motDePasse })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.erreur);
+        showMsg('msg-reg', 'Compte créé ! Tu peux maintenant te connecter.', true);
+        document.getElementById('reg-nom').value = '';
+        document.getElementById('reg-email').value = '';
+        document.getElementById('reg-pass').value = '';
+      } catch (e) {
+        showMsg('msg-reg', e.message, false);
+      }
+    }
+
+    async function connexion() {
+      const email = document.getElementById('login-email').value.trim();
+      const motDePasse = document.getElementById('login-pass').value;
+      if (!email || !motDePasse) { showMsg('msg-login', 'Remplis tous les champs.', false); return; }
+
+      try {
+        const r = await fetch('/api/client/connexion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, motDePasse })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.erreur);
+        localStorage.setItem('clientMakeup', JSON.stringify(d));
+        document.getElementById('loginCard').innerHTML = `
+          <h2 style="color:#16a34a;">Bienvenue ${d.nom} !</h2>
+          <p style="color:#52525b; margin-bottom:16px;">Tu es connectée avec l'adresse <strong>${d.email}</strong>.</p>
+          <a href="/boutique.html" style="display:block; text-align:center; background:#e11d48; color:#fff; padding:12px; border-radius:10px; text-decoration:none; font-weight:700;">Aller dans la boutique →</a>
+        `;
+      } catch (e) {
+        showMsg('msg-login', e.message, false);
+      }
+    }
+  </script>
+</body>
+</html>
