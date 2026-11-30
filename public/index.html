@@ -9,6 +9,13 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <style>
+    .avis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .avis-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
+    .avis-stars { color: #f59e0b; font-size: 1.05rem; margin-bottom: 8px; }
+    .avis-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
+    .avis-input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.92rem; background: #fff; }
+  </style>
 </head>
 <body>
   <div class="announcement-bar">
@@ -41,29 +48,18 @@
         <span class="badge-pill">✨ Ventes privées & Conseils beauté en direct</span>
         <h1 class="hero-title">Ton maquillage préféré en direct, livré chez toi en 48h.</h1>
         <p class="hero-desc">Tu as réservé un article pendant notre live ? Règle ta commande en un clic avec ton code dédié, ou explore notre catalogue permanent.</p>
-
         <div class="mode-grid">
           <div class="card mode-card-live" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-size:2rem; margin-bottom:10px;">🎥</div>
-              <h2 style="margin-bottom:8px;">J'ai un code LIVE</h2>
-              <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Tu as participé au direct et reçu un numéro (ex. <strong>LIVE-001</strong>) ? Valide ton panier réservé pendant 2h.</p>
-            </div>
+            <div><div style="font-size:2rem; margin-bottom:10px;">🎥</div><h2 style="margin-bottom:8px;">J'ai un code LIVE</h2><p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Tu as participé au direct et reçu un numéro (ex. <strong>LIVE-001</strong>) ? Valide ton panier réservé pendant 2h.</p></div>
             <a href="/live.html" class="btn-primary">Valider mon code LIVE →</a>
           </div>
-
           <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-size:2rem; margin-bottom:10px;">🛍</div>
-              <h2 style="margin-bottom:8px;">Boutique en ligne</h2>
-              <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Découvre librement toutes nos palettes, rouges à lèvres et essentiels teint disponibles immédiatement.</p>
-            </div>
+            <div><div style="font-size:2rem; margin-bottom:10px;">🛍</div><h2 style="margin-bottom:8px;">Boutique en ligne</h2><p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Découvre librement toutes nos palettes, rouges à lèvres et essentiels teint disponibles immédiatement.</p></div>
             <a href="/boutique.html" class="btn-secondary">Parcourir la boutique →</a>
           </div>
         </div>
       </div>
     </section>
-
     <section class="container">
       <div class="trust-bar">
         <div class="trust-item"><span class="trust-icon">🔒</span><div><h4>Paiement 100 % sécurisé</h4><p>Transactions chiffrées via Stripe</p></div></div>
@@ -73,13 +69,26 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; flex-wrap:wrap; gap:10px;">
-        <div>
-          <h2 style="font-size:1.5rem; font-weight:800;">Les indispensables du moment</h2>
-          <p style="color:#71717a; font-size:0.92rem;">Nos meilleures ventes disponibles dès maintenant</p>
-        </div>
+        <div><h2 style="font-size:1.5rem; font-weight:800;">Les indispensables du moment</h2><p style="color:#71717a; font-size:0.92rem;">Nos meilleures ventes disponibles dès maintenant</p></div>
         <a href="/boutique.html" style="color:#e11d48; font-weight:700; text-decoration:none;">Voir tout le catalogue →</a>
       </div>
-      <div class="products-grid" id="homeProductsGrid"><p style="color:#71717a;">Chargement de la sélection...</p></div>
+      <div class="products-grid" id="homeProductsGrid" style="margin-bottom:56px;"><p style="color:#71717a;">Chargement de la sélection...</p></div>
+
+      <div style="margin-bottom:22px;"><span class="badge-pill">💬 Avis vérifiés · 4,9/5</span><h2 style="font-size:1.5rem; font-weight:800;">Ce que pensent nos clientes</h2></div>
+      <div class="avis-grid" id="avisGrid"><p style="color:#71717a;">Chargement des avis...</p></div>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px;">✍️ Laisser un avis client</h3>
+        <p style="color:#71717a; font-size:0.9rem;">Vous avez commandé pendant un live ou sur la boutique ? Partagez votre expérience.</p>
+        <div class="avis-form">
+          <input type="text" id="avisNom" class="avis-input" placeholder="Votre prénom (ex: Léa M.)">
+          <input type="text" id="avisProduit" class="avis-input" placeholder="Produit acheté (optionnel)">
+          <select id="avisNote" class="avis-input"><option value="5">⭐⭐⭐⭐⭐ (5/5 — Excellent)</option><option value="4">⭐⭐⭐⭐ (4/5 — Très bien)</option><option value="3">⭐⭐⭐ (3/5 — Correct)</option></select>
+        </div>
+        <textarea id="avisTexte" class="avis-input" rows="2" placeholder="Votre commentaire..." style="margin-top:10px;"></textarea>
+        <button onclick="envoyerAvis()" class="btn-primary" style="margin-top:10px;">Publier mon avis</button>
+        <div id="avisMsg" style="margin-top:10px; font-weight:700; font-size:0.9rem;"></div>
+      </div>
     </section>
   </main>
 
@@ -101,16 +110,21 @@
       if (!visible.length) { grid.innerHTML = '<p style="color:#71717a;">Nouveautés bientôt disponibles !</p>'; return; }
       grid.innerHTML = visible.map(p => {
         const secours = getPhotoSecours(p.nom);
-        return `
-        <article class="product-card">
-          <a href="/produit.html?id=${encodeURIComponent(p._id)}"><img src="${getSafeImage(p.imageUrl, p.nom)}" onerror="this.onerror=null;this.src='${secours}'" alt="${escapeHtml(p.nom)}" class="product-img"></a>
-          <div class="product-info">
-            <div><div class="product-title">${escapeHtml(p.nom)}</div><div class="product-price">${formatPrix(p.prixCentimes)}</div></div>
-            <a href="/produit.html?id=${encodeURIComponent(p._id)}" class="btn-secondary" style="padding:10px; font-size:0.9rem;">Voir le produit</a>
-          </div>
-        </article>`;
+        return `<article class="product-card"><a href="/produit.html?id=${encodeURIComponent(p._id)}"><img src="${getSafeImage(p.imageUrl, p.nom)}" onerror="this.onerror=null;this.src='${secours}'" alt="${escapeHtml(p.nom)}" class="product-img"></a><div class="product-info"><div><div class="product-title">${escapeHtml(p.nom)}</div><div class="product-price">${formatPrix(p.prixCentimes)}</div></div><a href="/produit.html?id=${encodeURIComponent(p._id)}" class="btn-secondary" style="padding:10px; font-size:0.9rem;">Voir le produit</a></div></article>`;
       }).join('');
-    }).catch(() => { document.getElementById('homeProductsGrid').innerHTML = '<p style="color:#71717a;">Impossible de charger les produits.</p>'; });
+    });
+    function chargerAvis() {
+      fetch('/api/avis').then(r => r.json()).then(liste => {
+        document.getElementById('avisGrid').innerHTML = liste.slice(0, 6).map(a => `<div class="avis-card"><div class="avis-stars">${'⭐'.repeat(a.note || 5)}</div><p style="font-size:0.93rem; color:#27272a; margin-bottom:10px;">« ${escapeHtml(a.commentaire)} »</p><div style="font-size:0.82rem; color:#71717a;"><strong>${escapeHtml(a.auteur)}</strong>${a.produitNom ? ' · ' + escapeHtml(a.produitNom) : ''}</div></div>`).join('');
+      });
+    }
+    async function envoyerAvis() {
+      const auteur = document.getElementById('avisNom').value.trim(), produitNom = document.getElementById('avisProduit').value.trim(), note = document.getElementById('avisNote').value, commentaire = document.getElementById('avisTexte').value.trim(), msg = document.getElementById('avisMsg');
+      if (!auteur || !commentaire) { msg.style.color = '#dc2626'; msg.textContent = 'Merci d’indiquer votre prénom et votre avis.'; return; }
+      const r = await fetch('/api/avis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auteur, produitNom, note, commentaire }) });
+      if (r.ok) { msg.style.color = '#16a34a'; msg.textContent = 'Merci ! Votre avis a bien été publié.'; document.getElementById('avisNom').value = ''; document.getElementById('avisProduit').value = ''; document.getElementById('avisTexte').value = ''; chargerAvis(); }
+    }
+    chargerAvis();
   </script>
 </body>
 </html>
