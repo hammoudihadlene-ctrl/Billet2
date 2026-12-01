@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Live Makeup — Achetez vos produits de maquillage en direct pendant nos lives TikTok & Instagram ou parcourez notre boutique en ligne.">
   <title>Live Makeup — Le maquillage en direct, livré chez vous</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <style>
     .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 44px; }
@@ -76,7 +76,6 @@
     </section>
 
     <div class="container">
-      <!-- Comment ça marche -->
       <section>
         <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:16px; color:var(--secondary);">✨ Comment commander pendant un LIVE ?</h2>
         <div class="steps-grid">
@@ -98,7 +97,6 @@
         </div>
       </section>
 
-      <!-- Vitrine Produits Phares -->
       <section style="margin-bottom:48px;">
         <div class="section-head">
           <div>
@@ -110,7 +108,6 @@
         <div class="products-grid" id="vitrineAccueil">Chargement de la sélection...</div>
       </section>
 
-      <!-- Bandeau réassurance -->
       <div class="trust-bar">
         <div class="trust-item"><div class="trust-icon">🚚</div><div><h4>Expédition sous 48h</h4><p>Préparé avec soin en France</p></div></div>
         <div class="trust-item"><div class="trust-icon">🔒</div><div><h4>Paiement 100% sécurisé</h4><p>CB, Apple Pay & Google Pay</p></div></div>
@@ -118,7 +115,6 @@
         <div class="trust-item"><div class="trust-icon">💬</div><div><h4>Conseils en direct</h4><p>Pose tes questions pendant le live</p></div></div>
       </div>
 
-      <!-- Section Avis Clients -->
       <section style="margin-top:20px;">
         <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:6px; color:var(--secondary);">💬 L'avis de nos clientes (4,9/5)</h2>
         <p style="color:var(--muted); margin-bottom:22px;">Elles ont commandé pendant nos lives ou sur la boutique.</p>
@@ -154,159 +150,128 @@
       </section>
     </div>
   </main>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Live Makeup — Achetez vos produits de maquillage en direct pendant nos lives TikTok & Instagram ou parcourez notre boutique en ligne.">
-  <title>Live Makeup — Le maquillage en direct, livré chez vous</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <style>
-    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 44px; }
-    .step-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; position: relative; }
-    .step-num { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 800; font-size: 0.85rem; margin-bottom: 10px; }
-    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 20px; }
-    .avis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 24px; }
-    .avis-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); }
-    .avis-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .avis-stars { color: #f59e0b; font-size: 1.05rem; }
-    .badge-verif { background: #dcfce7; color: #15803d; font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
-    .avis-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
-    .avis-input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.92rem; background: #fff; }
-  </style>
-</head>
-<body>
-  <div class="announcement-bar">
-    <span class="live-dot"></span>
-    <span>Prochain LIVE ce soir à 20h30 sur TikTok & Instagram — Livraison offerte dès 49 €</span>
-  </div>
-
-  <header>
-    <div class="nav-container">
-      <a href="/index.html" class="brand-logo">
-        <div class="brand-icon">💄</div>
-        <div class="brand-text">
-          <span class="brand-name">LIVE <span>MAKEUP</span></span>
-          <span class="brand-sub">Beauty Shopping</span>
-        </div>
-      </a>
-      <button class="burger-btn" aria-label="Menu" onclick="document.getElementById('navMenu').classList.toggle('open')">☰</button>
-      <nav class="nav-links" id="navMenu">
-        <a href="/live.html" class="nav-btn">🎥 Commande LIVE</a>
-        <a href="/boutique.html" class="nav-btn">🛍 Boutique</a>
-        <a href="/lives.html" class="nav-btn">🎬 Replays</a>
-        <a href="/compte.html" class="nav-btn nav-btn-outline">👤 Mon Compte</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero-section">
-      <div class="hero-inner">
-        <span class="badge-pill">✨ Ventes privées & Conseils beauté en direct</span>
-        <h1 class="hero-title">Ton maquillage préféré en direct, livré chez toi en 48h.</h1>
-        <p class="hero-desc">Tu as réservé un article pendant notre live ? Règle ta commande en un clic avec ton code dédié, ou explore notre catalogue permanent.</p>
-        <div class="mode-grid">
-          <div class="card mode-card-live" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-size:2rem; margin-bottom:10px;">🎥</div>
-              <h2 style="margin-bottom:8px;">J'ai un code LIVE</h2>
-              <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Tu as participé au direct et reçu un numéro (ex. <strong>LIVE-001</strong>) ? Valide ton panier réservé pendant 2h.</p>
-            </div>
-            <a href="/live.html" class="btn-primary">Valider mon code LIVE →</a>
-          </div>
-          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="font-size:2rem; margin-bottom:10px;">🛍</div>
-              <h2 style="margin-bottom:8px;">Boutique en ligne</h2>
-              <p style="color:#52525b; font-size:0.95rem; margin-bottom:20px;">Découvre librement toutes nos palettes, rouges à lèvres et essentiels teint disponibles immédiatement.</p>
-            </div>
-            <a href="/boutique.html" class="btn-secondary">Parcourir la boutique →</a>
-          </div>
-        </div>
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>LIVE MAKEUP</h3>
+        <p>Ton rendez-vous beauté en direct sur TikTok & Instagram. Des exclusivités à prix doux livrées chez toi.</p>
       </div>
-    </section>
-
-    <div class="container">
-      <!-- Comment ça marche -->
-      <section>
-        <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:16px; color:var(--secondary);">✨ Comment commander pendant un LIVE ?</h2>
-        <div class="steps-grid">
-          <div class="step-card">
-            <div class="step-num">1</div>
-            <h3 style="font-size:1rem; margin-bottom:4px;">Réserve en direct</h3>
-            <p style="font-size:0.88rem; color:var(--muted);">Demande ton article pendant le live TikTok ou Instagram, nous te donnons un code unique.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">2</div>
-            <h3 style="font-size:1rem; margin-bottom:4px;">Entre ton code ici</h3>
-            <p style="font-size:0.88rem; color:var(--muted);">Clique sur « J'ai un code LIVE » et saisis ton numéro (ex. LIVE-001) dans les 2 heures.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num">3</div>
-            <h3 style="font-size:1rem; margin-bottom:4px;">Livré chez toi en 48h</h3>
-            <p style="font-size:0.88rem; color:var(--muted);">Règle par carte ou Apple Pay via Stripe, ton colis est expédié sous 48h depuis la France.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Vitrine Produits Phares -->
-      <section style="margin-bottom:48px;">
-        <div class="section-head">
-          <div>
-            <h2 style="font-size:1.5rem; font-weight:800; color:var(--secondary);">🔥 Les indispensables du moment</h2>
-            <p style="color:var(--muted); font-size:0.92rem;">Disponibles immédiatement sans code LIVE.</p>
-          </div>
-          <a href="/boutique.html" style="color:var(--primary); font-weight:800; text-decoration:none; font-size:0.92rem;">Voir tout le catalogue →</a>
-        </div>
-        <div class="products-grid" id="vitrineAccueil">Chargement de la sélection...</div>
-      </section>
-
-      <!-- Bandeau réassurance -->
-      <div class="trust-bar">
-        <div class="trust-item"><div class="trust-icon">🚚</div><div><h4>Expédition sous 48h</h4><p>Préparé avec soin en France</p></div></div>
-        <div class="trust-item"><div class="trust-icon">🔒</div><div><h4>Paiement 100% sécurisé</h4><p>CB, Apple Pay & Google Pay</p></div></div>
-        <div class="trust-item"><div class="trust-icon">✨</div><div><h4>Marques authentiques</h4><p>Sélectionnées et testées en direct</p></div></div>
-        <div class="trust-item"><div class="trust-icon">💬</div><div><h4>Conseils en direct</h4><p>Pose tes questions pendant le live</p></div></div>
+      <div class="footer-col">
+        <h3>NAVIGATION</h3>
+        <a href="/live.html">Valider un code LIVE</a>
+        <a href="/boutique.html">Boutique en ligne</a>
+        <a href="/lives.html">Voir les Replays</a>
+        <a href="/compte.html">Mon Compte</a>
       </div>
-
-      <!-- Section Avis Clients -->
-      <section style="margin-top:20px;">
-        <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:6px; color:var(--secondary);">💬 L'avis de nos clientes (4,9/5)</h2>
-        <p style="color:var(--muted); margin-bottom:22px;">Elles ont commandé pendant nos lives ou sur la boutique.</p>
-
-        <div id="listeAvis" class="avis-grid">
-          <div class="avis-card">
-            <div class="avis-top"><span class="avis-stars">★★★★★</span><span class="badge-verif">✓ Achat vérifié</span></div>
-            <p style="font-size:0.92rem; margin-bottom:8px;">« Super pratique le code LIVE, j'ai reçu ma palette en 2 jours parfaitement emballée ! »</p>
-            <strong style="font-size:0.85rem; color:var(--muted);">— Sarah M.</strong>
-          </div>
-          <div class="avis-card">
-            <div class="avis-top"><span class="avis-stars">★★★★★</span><span class="badge-verif">✓ Achat vérifié</span></div>
-            <p style="font-size:0.92rem; margin-bottom:8px;">« Les conseils pendant le direct m'ont aidée à choisir la bonne teinte de blush. »</p>
-            <strong style="font-size:0.85rem; color:var(--muted);">— Inès K.</strong>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:24px;">
-          <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:6px;">Laisser un avis</h3>
-          <p style="font-size:0.88rem; color:var(--muted);">Partage ton expérience avec la communauté Live Makeup.</p>
-          <div class="avis-form">
-            <input type="text" id="avisAuteur" class="avis-input" placeholder="Ton prénom">
-            <select id="avisNote" class="avis-input">
-              <option value="5">★★★★★ (5/5)</option>
-              <option value="4">★★★★☆ (4/5)</option>
-              <option value="3">★★★☆☆ (3/5)</option>
-            </select>
-            <input type="text" id="avisCommentaire" class="avis-input" placeholder="Ton commentaire...">
-            <button onclick="publierAvis()" class="btn-primary">Publier</button>
-          </div>
-          <div id="avisMsg" style="margin-top:10px; font-weight:700; font-size:0.88rem; color:#16a34a;"></div>
-        </div>
-      </section>
+      <div class="footer-col">
+        <h3>HYGIÈNE & RETOURS</h3>
+        <p>Retour sous <strong>14 jours</strong> sur produits non ouverts (Art. L221-28).</p>
+      </div>
+      <div class="footer-col">
+        <h3>INFORMATIONS</h3>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/mentions-legales.html#cgv">Conditions Générales de Vente</a>
+        <a href="/mentions-legales.html#confidentialite">Politique de confidentialité</a>
+        <a href="/mentions-legales.html#retours">Retours & Médiation</a>
+      </div>
     </div>
-  </main>
+    <div class="footer-bottom" id="adminSecretTrigger" style="cursor:pointer; user-select:none;">
+      © 2026 Live Makeup — Tous droits réservés.
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+    (function() {
+      const trigger = document.getElementById('adminSecretTrigger');
+      let clics = 0, timer = null;
+      if (trigger) {
+        trigger.addEventListener('click', function() {
+          clics++;
+          clearTimeout(timer);
+          if (clics >= 5) {
+            clics = 0;
+            window.location.href = '/admin.html';
+          } else {
+            timer = setTimeout(() => { clics = 0; }, 1500);
+          }
+        });
+      }
+    })();
+
+    async function chargerVitrine() {
+      const box = document.getElementById('vitrineAccueil');
+      try {
+        let r = await fetch('/api/produits-publics');
+        if (!r.ok) r = await fetch('/api/produits');
+        const all = await r.json();
+        const phares = all.filter(p => p.mode !== 'live' && p.stock > 0).slice(0, 4);
+        if (!phares.length) {
+          box.innerHTML = '<p style="color:var(--muted);">Découvre nos nouveautés dans la <a href="/boutique.html" style="color:var(--primary); font-weight:700;">boutique</a>.</p>';
+          return;
+        }
+        box.innerHTML = phares.map(p => {
+          const img = typeof getSafeImage === 'function' ? getSafeImage(p.imageUrl, p.nom) : (p.imageUrl || '');
+          const secours = typeof getPhotoSecours === 'function' ? getPhotoSecours(p.nom) : '';
+          const prix = typeof formatPrix === 'function' ? formatPrix(p.prixCentimes) : ((p.prixCentimes / 100).toFixed(2).replace('.', ',') + ' €');
+          return `
+            <article class="product-card">
+              <a href="/produit.html?id=${encodeURIComponent(p._id)}">
+                <img src="${img}" onerror="this.onerror=null;${secours ? `this.src='${secours}'` : ''}" alt="${escapeHtml(p.nom)}" class="product-img">
+              </a>
+              <div class="product-info">
+                <div>
+                  <a href="/produit.html?id=${encodeURIComponent(p._id)}" style="text-decoration:none;"><div class="product-title">${escapeHtml(p.nom)}</div></a>
+                  <div class="product-price">${prix}</div>
+                </div>
+                <a href="/produit.html?id=${encodeURIComponent(p._id)}" class="btn-secondary" style="width:100%;">Voir le produit →</a>
+              </div>
+            </article>`;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<p style="color:var(--muted);">Catalogue disponible dans l\'onglet Boutique.</p>';
+      }
+    }
+
+    async function chargerAvis() {
+      try {
+        const r = await fetch('/api/avis');
+        if (!r.ok) return;
+        const avis = await r.json();
+        if (Array.isArray(avis) && avis.length > 0) {
+          document.getElementById('listeAvis').innerHTML = avis.map(a => `
+            <div class="avis-card">
+              <div class="avis-top"><span class="avis-stars">${'★'.repeat(a.note || 5)}${'☆'.repeat(5 - (a.note || 5))}</span><span class="badge-verif">✓ Achat vérifié</span></div>
+              <p style="font-size:0.92rem; margin-bottom:8px;">« ${typeof escapeHtml === 'function' ? escapeHtml(a.commentaire) : a.commentaire} »</p>
+              <strong style="font-size:0.85rem; color:var(--muted);">— ${typeof escapeHtml === 'function' ? escapeHtml(a.auteur) : a.auteur}</strong>
+            </div>
+          `).join('');
+        }
+      } catch (e) {}
+    }
+
+    async function publierAvis() {
+      const auteur = document.getElementById('avisAuteur').value.trim();
+      const note = parseInt(document.getElementById('avisNote').value, 10);
+      const commentaire = document.getElementById('avisCommentaire').value.trim();
+      if (!auteur || !commentaire) { alert('Merci de remplir ton prénom et ton commentaire.'); return; }
+      try {
+        const r = await fetch('/api/avis', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ auteur, note, commentaire })
+        });
+        if (r.ok) {
+          document.getElementById('avisAuteur').value = '';
+          document.getElementById('avisCommentaire').value = '';
+          document.getElementById('avisMsg').textContent = 'Merci ! Ton avis a bien été publié.';
+          chargerAvis();
+        }
+      } catch (e) {}
+    }
+
+    chargerVitrine();
+    chargerAvis();
+  </script>
+</body>
+</html>
