@@ -4,21 +4,34 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Commande LIVE — Live Makeup</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <style>
-    .live-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .live-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .live-form input {
       flex: 1 1 180px; min-width: 0; padding: 14px;
-      border: 1px solid var(--border); border-radius: 12px;
-      font-size: 1.05rem; font-weight: 700; text-transform: uppercase;
+      border: 2px solid var(--border); border-radius: 12px;
+      font-size: 1.05rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.04em; text-align: center; font-family: inherit;
     }
+    .live-form input:focus { outline: none; border-color: var(--primary); }
     .live-form button { flex: 1 1 120px; }
+    .live-reassurance {
+      margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      font-size: 0.78rem; color: var(--muted); text-align: center;
+    }
+    .live-reassurance div strong { display: block; color: var(--secondary); font-size: 0.85rem; margin-bottom: 2px; }
   </style>
 </head>
 <body>
+  <div class="announcement-bar">
+    <span class="live-dot"></span>
+    <span>Ton article est réservé pendant 2h après le direct — Expédition sous 48h</span>
+  </div>
+
   <header>
     <div class="nav-container">
       <a href="/index.html" class="brand-logo"><div class="brand-icon">💄</div><div class="brand-text"><span class="brand-name">LIVE <span>MAKEUP</span></span><span class="brand-sub">Beauty Shopping</span></div></a>
@@ -28,17 +41,27 @@
 
   <main class="container" style="max-width:540px;">
     <div class="card" style="text-align:center;">
-      <div style="font-size:2.4rem; margin-bottom:8px;">🎥</div>
-      <h1 style="font-size:1.6rem; margin-bottom:8px; font-weight:800;">Valider ma Commande LIVE</h1>
-      <p style="color:#52525b; font-size:0.95rem; margin-bottom:22px;">Saisis le code communiqué pendant le direct (ex. <strong>LIVE-001</strong>).</p>
+      <span class="badge-pill">⏱ Réservation valable 2h</span>
+      <h1 style="font-size:1.6rem; margin-bottom:8px; font-weight:800;">🎥 Valider ma Commande LIVE</h1>
+      <p style="color:#52525b; font-size:0.95rem; margin-bottom:22px;">Saisis le code communiqué pendant le direct (ex. <strong>LIVE-001</strong>) pour retrouver ton panier réservé.</p>
 
       <div class="live-form">
-        <input type="text" id="codeInput" placeholder="LIVE-001">
+        <input type="text" id="codeInput" placeholder="LIVE-001" autocomplete="off" onkeydown="if(event.key==='Enter') rechercherCode()">
         <button onclick="rechercherCode()" class="btn-secondary">Rechercher</button>
       </div>
 
       <div id="resultatLive" style="margin-top:20px;"></div>
+
+      <div class="live-reassurance">
+        <div><strong>🔒 100% Sécurisé</strong>Stripe, CB & Apple Pay</div>
+        <div><strong>🚚 Livraison 48h</strong>Expédié depuis la France</div>
+        <div><strong>💬 Besoin d'aide ?</strong>Contacte-nous en DM</div>
+      </div>
     </div>
+
+    <p style="text-align:center; margin-top:18px; font-size:0.88rem; color:var(--muted);">
+      Tu n'as pas de code ? <a href="/boutique.html" style="color:var(--primary); font-weight:700;">Parcourir la boutique librement →</a>
+    </p>
   </main>
 
   <footer><div class="footer-bottom">© 2026 Live Makeup — Paiements sécurisés par Stripe · <a href="/mentions-legales.html" style="color:#fda4af;">Mentions légales & CGV</a></div></footer>
@@ -48,28 +71,51 @@
     async function rechercherCode() {
       const code = document.getElementById('codeInput').value.trim().toUpperCase();
       const zone = document.getElementById('resultatLive');
-      if (!code) { zone.innerHTML = '<p style="color:#dc2626; font-weight:600;">Veuillez entrer un code.</p>'; return; }
-      zone.innerHTML = '<p style="color:#71717a;">Recherche en cours...</p>';
+      if (!code) { zone.innerHTML = '<p style="color:#dc2626; font-weight:600;">Veuillez entrer un code (ex. LIVE-001).</p>'; return; }
+      zone.innerHTML = '<p style="color:#71717a;">Recherche de ta réservation...</p>';
       try {
         const r = await fetch('/api/produit-code/' + encodeURIComponent(code));
         const d = await r.json();
-        if (!r.ok) { zone.innerHTML = `<p style="color:#dc2626; font-weight:700;">${escapeHtml(d.erreur || 'Code invalide')}</p>`; return; }
+        if (!r.ok) {
+          zone.innerHTML = `<div style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:14px; border-radius:12px; font-weight:700; font-size:0.9rem;">❌ ${escapeHtml(d.erreur || 'Code invalide ou déjà utilisé')}</div>`;
+          return;
+        }
+        const secours = typeof getPhotoSecours === 'function' ? getPhotoSecours(d.nom) : '';
         zone.innerHTML = `
-          <div style="border:1px solid #e4e4e7; border-radius:14px; padding:18px; text-align:left; background:#fafafa;">
-            <img src="${getSafeImage(d.imageUrl)}" onerror="this.src=FALLBACK_IMG" alt="${escapeHtml(d.nom)}" style="width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:12px;">
-            <h3 style="margin-bottom:4px;">${escapeHtml(d.nom)}</h3>
-            ${d.nomCliente ? `<p style="font-size:0.85rem; color:#71717a;">Réservé pour : <strong>${escapeHtml(d.nomCliente)}</strong></p>` : ''}
-            <div style="font-size:1.3rem; font-weight:800; color:#e11d48; margin:10px 0 16px;">${formatPrix(d.prixCentimes)}</div>
-            <button onclick="payerLive('${escapeHtml(code)}')" class="btn-primary" style="width:100%;">Payer ma commande via Stripe →</button>
+          <div style="border:2px solid var(--primary); border-radius:16px; padding:18px; text-align:left; background:#fff;">
+            <span style="display:inline-block; background:#dcfce7; color:#15803d; font-size:0.78rem; font-weight:800; padding:4px 10px; border-radius:99px; margin-bottom:12px;">✅ Article réservé</span>
+            <img src="${getSafeImage(d.imageUrl, d.nom)}" onerror="this.onerror=null;${secours ? `this.src='${secours}'` : ''}" alt="${escapeHtml(d.nom)}" style="width:100%; height:220px; object-fit:cover; border-radius:12px; margin-bottom:12px;">
+            <h3 style="font-size:1.15rem; margin-bottom:4px;">${escapeHtml(d.nom)}</h3>
+            ${d.nomCliente ? `<p style="font-size:0.88rem; color:#52525b;">Réservé pour : <strong>${escapeHtml(d.nomCliente)}</strong></p>` : ''}
+            <div style="font-size:1.45rem; font-weight:800; color:#e11d48; margin:12px 0 16px;">${formatPrix(d.prixCentimes)}</div>
+            <button id="btnPayerLive" onclick="payerLive('${escapeHtml(code)}')" class="btn-primary" style="width:100%; font-size:1rem;">Payer ma commande maintenant →</button>
           </div>`;
       } catch (e) { zone.innerHTML = '<p style="color:#dc2626;">Erreur de connexion au serveur.</p>'; }
     }
 
     async function payerLive(code) {
-      const r = await fetch('/api/payer-live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-      const d = await r.json();
-      if (!r.ok) { alert(d.erreur || 'Erreur paiement'); return; }
-      window.location.href = d.url;
+      const btn = document.getElementById('btnPayerLive');
+      if (btn) { btn.disabled = true; btn.textContent = 'Redirection vers Stripe...'; }
+      try {
+        const r = await fetch('/api/payer-live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+        const d = await r.json();
+        if (!r.ok) {
+          alert(d.erreur || 'Erreur paiement');
+          if (btn) { btn.disabled = false; btn.textContent = 'Payer ma commande maintenant →'; }
+          return;
+        }
+        window.location.href = d.url;
+      } catch (e) {
+        alert('Erreur de connexion Stripe.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Payer ma commande maintenant →'; }
+      }
+    }
+
+    // Pré-remplit automatiquement si le lien contient ?code=LIVE-001
+    const codeUrl = new URLSearchParams(window.location.search).get('code');
+    if (codeUrl) {
+      document.getElementById('codeInput').value = codeUrl.toUpperCase();
+      rechercherCode();
     }
   </script>
 </body>
