@@ -156,3 +156,109 @@
         return `<div class="panier-item">
           <div><strong>${escapeHtml(p.nom)}</strong><br><span style="font-size:0.85rem; color:var(--muted);">${formatPrix(p.prixCentimes)} × ${item.quantite}</span></div>
           <div style="display:flex; align-items:center; gap:8px;">
+    function ouvrirModalPanier() {
+      const box = document.getElementById('panierListe');
+      box.innerHTML = panier.map(item => {
+        const p = produits.find(x => x._id === item.produitId);
+        if (!p) return '';
+        return `<div class="panier-item">
+          <div><strong>${escapeHtml(p.nom)}</strong><br><span style="font-size:0.85rem; color:var(--muted);">${formatPrix(p.prixCentimes)} × ${item.quantite}</span></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="cat-btn" onclick="changerQte('${p._id}', -1)">-</button>
+            <strong>${item.quantite}</strong>
+            <button class="cat-btn" onclick="changerQte('${p._id}', 1)">+</button>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('modalTotal').textContent = formatPrix(calculerTotalCentimes());
+      document.getElementById('panierModal').classList.add('open');
+    }
+
+    function fermerModalPanier() { document.getElementById('panierModal').classList.remove('open'); }
+
+    function changerQte(id, delta) {
+      const idx = panier.findIndex(x => x.produitId === id);
+      if (idx === -1) return;
+      panier[idx].quantite += delta;
+      if (panier[idx].quantite <= 0) panier.splice(idx, 1);
+      localStorage.setItem('panier', JSON.stringify(panier));
+      majPanierBar();
+      if (panier.length === 0) fermerModalPanier(); else ouvrirModalPanier();
+    }
+
+    async function charger() {
+      try {
+        const r = await fetch('/api/produits-publics');
+        const all = await r.json();
+        produits = all.filter(p => p.mode !== 'live');
+        afficher(produits);
+      } catch (e) { document.getElementById('grille').innerHTML = '<p>Erreur de connexion au serveur.</p>'; }
+    }
+
+    function afficher(liste) {
+      const grille = document.getElementById('grille');
+      if (!liste.length) { grille.innerHTML = '<p style="color:#71717a;">Aucun produit dans cette catégorie.</p>'; return; }
+      grille.innerHTML = liste.map(p => {
+        const rupture = p.stock <= 0;
+        const stockClass = rupture ? 'stock-out' : (p.stock <= 3 ? 'stock-low' : '');
+        const stockText = rupture ? 'Rupture de stock' : (p.stock <= 3 ? 'Plus que ' + p.stock + ' en stock !' : 'En stock (' + p.stock + ')');
+        const secours = getPhotoSecours(p.nom);
+        return `
+          <article class="product-card">
+            <a href="/produit.html?id=${encodeURIComponent(p._id)}">
+              <img src="${getSafeImage(p.imageUrl, p.nom)}" onerror="this.onerror=null;this.src='${secours}'" alt="${escapeHtml(p.nom)}" class="product-img">
+            </a>
+            <div class="product-info">
+              <div>
+                <a href="/produit.html?id=${encodeURIComponent(p._id)}" style="text-decoration:none;"><div class="product-title">${escapeHtml(p.nom)}</div></a>
+                ${p.description ? `<p class="product-desc-short">${escapeHtml(p.description)}</p>` : ''}
+                <div class="product-price">${formatPrix(p.prixCentimes)}</div>
+                <span class="stock-tag ${stockClass}">${stockText}</span>
+              </div>
+              <button class="btn-secondary" id="btn-${p._id}" style="width:100%;" ${rupture ? 'disabled' : ''} onclick="ajouterBoutique('${p._id}')">${rupture ? 'Épuisé' : '+ Ajouter au panier'}</button>
+            </div>
+          </article>`;
+      }).join('');
+      majPanierBar();
+    }
+
+    function choisirCat(regexStr, btn) {
+      catActive = regexStr;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filtrer();
+    }
+
+    function filtrer() {
+      const q = document.getElementById('recherche').value.toLowerCase();
+      const rx = catActive ? new RegExp(catActive, 'i') : null;
+      afficher(produits.filter(p => {
+        const matchText = p.nom.toLowerCase().includes(q) || (p.description && p.description.toLowerCase().includes(q));
+        const matchCat = !rx || rx.test(p.nom) || (p.description && rx.test(p.description));
+        return matchText && matchCat;
+      }));
+    }
+
+    function ajouterBoutique(id) {
+      const exist = panier.find(item => item.produitId === id);
+      if (exist) exist.quantite++; else panier.push({ produitId: id, quantite: 1 });
+      localStorage.setItem('panier', JSON.stringify(panier));
+      majPanierBar();
+      const btn = document.getElementById('btn-' + id);
+      if (btn) { btn.textContent = '✓ Ajouté au panier'; setTimeout(() => { btn.textContent = '+ Ajouter au panier'; }, 900); }
+    }
+
+    function viderPanier() { panier = []; localStorage.removeItem('panier'); majPanierBar(); }
+
+    async function validerPanier() {
+      try {
+        const r = await fetch('/api/acheter-panier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ panier }) });
+        const d = await r.json();
+        if (!r.ok) { alert(d.erreur || 'Erreur paiement'); return; }
+        window.location.href = d.url;
+      } catch (e) { alert('Erreur de connexion Stripe.'); }
+    }
+    charger();
+  </script>
+</body>
+</html>
