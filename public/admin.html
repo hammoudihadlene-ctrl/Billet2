@@ -9,11 +9,15 @@
   <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <style>
-    .field { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.95rem; }
+    .field { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.95rem; background: #fff; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+    .stat-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; box-shadow: var(--shadow); }
+    .stat-val { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
     .prod-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); gap: 10px; }
-    .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .btn-edit { background: #f4f4f5; color: #18181b; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .btn-ship { background: #dcfce7; color: #15803d; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-edit { background: #f4f4f5; color: #18181b; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-ship { background: #dcfce7; color: #15803d; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .badge-statut { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
     .st-en_attente { background: #fef3c7; color: #b45309; }
     .st-payee { background: #dcfce7; color: #15803d; }
@@ -32,26 +36,32 @@
     <div id="loginAdminCard" class="card" style="max-width:440px; margin:0 auto;">
       <h2 style="margin-bottom:8px;">Accès Administrateur</h2>
       <p style="color:#71717a; font-size:0.9rem; margin-bottom:16px;">Entrez votre mot de passe administrateur.</p>
-      <input type="password" id="adminPassInput" class="field" placeholder="Mot de passe admin">
+      <input type="password" id="adminPassInput" class="field" placeholder="Mot de passe admin" onkeydown="if(event.key==='Enter') connecterAdmin()">
       <button onclick="connecterAdmin()" class="btn-primary" style="width:100%;">Déverrouiller</button>
       <div id="adminLoginMsg" style="color:#dc2626; font-weight:700; margin-top:10px;"></div>
     </div>
 
     <div id="adminPanel" style="display:none;">
-      <div class="card" style="margin-bottom:24px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2>📋 Commandes en cours & Historique</h2>
-          <button onclick="chargerCommandes()" class="btn-edit">Actualiser</button>
-        </div>
-        <div id="listeCommandesAdmin">Chargement des commandes...</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="statCA">0,00 €</div><div class="stat-lbl">Encaissé</div></div>
+        <div class="stat-box"><div class="stat-val" id="statExpedier" style="color:#15803d;">0</div><div class="stat-lbl">À expédier</div></div>
+        <div class="stat-box"><div class="stat-val" id="statAttente" style="color:#b45309;">0</div><div class="stat-lbl">En attente</div></div>
       </div>
 
-      <div class="card" style="margin-bottom:24px;">
+      <div class="card" style="margin-bottom:24px; border:2px solid var(--primary);">
         <h2 style="margin-bottom:12px;">🎥 Générer une commande LIVE</h2>
         <select id="produitSelect" class="field"></select>
         <input type="text" id="clientNomLive" class="field" placeholder="Pseudo / Prénom de la cliente (optionnel)">
-        <button onclick="genererLive()" class="btn-primary">Générer le code LIVE</button>
-        <div id="liveResult" style="margin-top:15px; font-weight:800; color:#16a34a;"></div>
+        <button onclick="genererLive()" class="btn-primary" style="width:100%;">Générer le code LIVE</button>
+        <div id="liveResult" style="margin-top:15px;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <h2>📋 Commandes & Historique</h2>
+          <button onclick="chargerCommandes()" class="btn-edit">Actualiser</button>
+        </div>
+        <div id="listeCommandesAdmin">Chargement des commandes...</div>
       </div>
 
       <div class="card" style="margin-bottom:24px;">
@@ -107,6 +117,11 @@
     async function chargerCommandes() {
       const r = await fetch('/api/admin/commandes', { headers: { 'x-admin-password': adminPass } });
       const commandes = await r.json();
+      const caCts = commandes.filter(c => c.statut === 'payee' || c.statut === 'expediee').reduce((acc, c) => acc + (c.montantCentimes || 0), 0);
+      document.getElementById('statCA').textContent = formatPrix(caCts);
+      document.getElementById('statExpedier').textContent = commandes.filter(c => c.statut === 'payee').length;
+      document.getElementById('statAttente').textContent = commandes.filter(c => c.statut === 'en_attente').length;
+
       const box = document.getElementById('listeCommandesAdmin');
       if (!commandes.length) { box.innerHTML = '<p style="color:#71717a;">Aucune commande pour le moment.</p>'; return; }
       box.innerHTML = commandes.map(c => {
@@ -138,12 +153,24 @@
       chargerAvisAdmin();
     }
 
+    function copierLienLive(code) {
+      const lien = window.location.origin + '/live.html?code=' + code;
+      const msg = 'Ton code LIVE : ' + code + ' — Valide ton panier ici : ' + lien;
+      navigator.clipboard.writeText(msg).then(() => alert('✅ Message + lien copiés ! Colle-le en DM à ta cliente.'));
+    }
+
     async function genererLive() {
       const produitId = document.getElementById('produitSelect').value, clientNom = document.getElementById('clientNomLive').value.trim();
       const r = await fetch('/api/creer-commande', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ produitId, quantite: 1, clientNom }) });
       const d = await r.json();
       if (!r.ok) { alert(d.erreur || 'Erreur'); return; }
-      document.getElementById('liveResult').innerHTML = `Code à envoyer : <br><span style="font-size:1.7rem;">${escapeHtml(d.numeroCommande)}</span>`;
+      const code = escapeHtml(d.numeroCommande);
+      document.getElementById('liveResult').innerHTML = `
+        <div style="background:#dcfce7; border:1px solid #86efac; padding:14px; border-radius:12px; text-align:center;">
+          <div style="font-size:0.85rem; color:#15803d; font-weight:700;">Code prêt à envoyer :</div>
+          <div style="font-size:1.8rem; font-weight:800; color:#15803d; margin:4px 0 10px;">${code}</div>
+          <button onclick="copierLienLive('${code}')" class="btn-secondary" style="width:100%;">📋 Copier le code + lien direct DM</button>
+        </div>`;
       chargerCommandes();
     }
 
