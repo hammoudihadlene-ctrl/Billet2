@@ -18,6 +18,7 @@
     .btn-del { background: #fee2e2; color: #dc2626; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .btn-edit { background: #f4f4f5; color: #18181b; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .btn-ship { background: #dcfce7; color: #15803d; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .btn-print { background: #e0e7ff; color: #3730a3; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .badge-statut { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 0.78rem; font-weight: 800; }
     .st-en_attente { background: #fef3c7; color: #b45309; }
     .st-payee { background: #dcfce7; color: #15803d; }
@@ -49,7 +50,7 @@
       </div>
 
       <div class="card" style="margin-bottom:24px; border:2px solid var(--primary);">
-        <h2 style="margin-bottom:12px;">🎥 Générer une commande LIVE</h2>
+        <h2 style="margin-bottom:12px;">🎥 Générer une commande & étiquette LIVE</h2>
         <select id="produitSelect" class="field"></select>
         <input type="text" id="clientNomLive" class="field" placeholder="Pseudo / Prénom de la cliente (optionnel)">
         <button onclick="genererLive()" class="btn-primary" style="width:100%;">Générer le code LIVE</button>
@@ -58,7 +59,7 @@
 
       <div class="card" style="margin-bottom:24px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2>📋 Commandes & Historique</h2>
+          <h2>📋 Commandes & Étiquettes Colis</h2>
           <button onclick="chargerCommandes()" class="btn-edit">Actualiser</button>
         </div>
         <div id="listeCommandesAdmin">Chargement des commandes...</div>
@@ -90,6 +91,7 @@
   <script>
     let adminPass = sessionStorage.getItem('admin_pass') || '';
     let cacheProduits = [];
+    let cacheCommandes = [];
 
     async function connecterAdmin() {
       const val = document.getElementById('adminPassInput').value;
@@ -113,22 +115,112 @@
           <div style="display:flex; gap:6px;"><button class="btn-edit" onclick="modifierProduit('${p._id}')">Modifier</button><button class="btn-del" onclick="supprimerProduit('${p._id}')">Supprimer</button></div>
         </div>`).join('');
     }
-
     async function chargerCommandes() {
       const r = await fetch('/api/admin/commandes', { headers: { 'x-admin-password': adminPass } });
-      const commandes = await r.json();
-      const caCts = commandes.filter(c => c.statut === 'payee' || c.statut === 'expediee').reduce((acc, c) => acc + (c.montantCentimes || 0), 0);
+      cacheCommandes = await r.json();
+      const caCts = cacheCommandes.filter(c => c.statut === 'payee' || c.statut === 'expediee').reduce((acc, c) => acc + (c.montantCentimes || 0), 0);
       document.getElementById('statCA').textContent = formatPrix(caCts);
-      document.getElementById('statExpedier').textContent = commandes.filter(c => c.statut === 'payee').length;
-      document.getElementById('statAttente').textContent = commandes.filter(c => c.statut === 'en_attente').length;
+      document.getElementById('statExpedier').textContent = cacheCommandes.filter(c => c.statut === 'payee').length;
+      document.getElementById('statAttente').textContent = cacheCommandes.filter(c => c.statut === 'en_attente').length;
 
       const box = document.getElementById('listeCommandesAdmin');
-      if (!commandes.length) { box.innerHTML = '<p style="color:#71717a;">Aucune commande pour le moment.</p>'; return; }
-      box.innerHTML = commandes.map(c => {
+      if (!cacheCommandes.length) { box.innerHTML = '<p style="color:#71717a;">Aucune commande pour le moment.</p>'; return; }
+      box.innerHTML = cacheCommandes.map(c => {
         const label = c.statut === 'payee' ? 'Payée (À expédier)' : c.statut === 'expediee' ? 'Expédiée ✅' : 'En attente de paiement';
         const articles = c.resumeArticles || (c.produitId ? c.produitId.nom : 'Article');
-        return `<div class="prod-row"><div style="flex:1; min-width:220px;"><strong>${escapeHtml(c.numero)}</strong> · <span class="badge-statut st-${c.statut}">${label}</span><br><span style="font-size:0.9rem;">${escapeHtml(articles)} — <strong>${formatPrix(c.montantCentimes)}</strong></span><br>${c.clientNom ? `<span style="font-size:0.82rem; color:#52525b;">Client : ${escapeHtml(c.clientNom)}</span><br>` : ''}${c.adresseLivraison ? `<span style="font-size:0.82rem; color:#1d4ed8;">📍 ${escapeHtml(c.adresseLivraison)}</span>` : ''}</div><div style="display:flex; gap:6px;">${c.statut !== 'expediee' ? `<button class="btn-ship" onclick="changerStatut('${c._id}', 'expediee')">Marquer expédiée</button>` : ''}<button class="btn-del" onclick="supprimerCommande('${c._id}')">Supprimer</button></div></div>`;
+        return `<div class="prod-row">
+          <div style="flex:1; min-width:220px;">
+            <strong>${escapeHtml(c.numero)}</strong> · <span class="badge-statut st-${c.statut}">${label}</span><br>
+            <span style="font-size:0.9rem;">${escapeHtml(articles)} — <strong>${formatPrix(c.montantCentimes)}</strong></span><br>
+            ${c.clientNom ? `<span style="font-size:0.82rem; color:#52525b;">Client : ${escapeHtml(c.clientNom)}</span><br>` : ''}
+            ${c.adresseLivraison ? `<span style="font-size:0.82rem; color:#1d4ed8;">📍 ${escapeHtml(c.adresseLivraison)}</span>` : ''}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${c.numero.startsWith('LIVE-') ? `<button class="btn-edit" onclick="imprimerEtiquetteLive('${escapeHtml(c.numero)}')">🏷️ Étiq. LIVE</button>` : ''}
+            <button class="btn-print" onclick="imprimerEtiquetteColis('${c._id}')">📦 Étiq. Colis</button>
+            ${c.statut !== 'expediee' ? `<button class="btn-ship" onclick="changerStatut('${c._id}', 'expediee')">Expédiée</button>` : ''}
+            <button class="btn-del" onclick="supprimerCommande('${c._id}')">Supprimer</button>
+          </div>
+        </div>`;
       }).join('');
+    }
+
+    function imprimerEtiquetteLive(code) {
+      const cmd = cacheCommandes.find(c => c.numero === code);
+      const nomProd = cmd ? (cmd.resumeArticles || (cmd.produitId ? cmd.produitId.nom : 'Article LIVE')) : 'Article LIVE';
+      const prixTxt = cmd ? formatPrix(cmd.montantCentimes) : '';
+      const clientTxt = cmd && cmd.clientNom ? 'Cliente : ' + cmd.clientNom : '';
+      const urlDirect = window.location.origin + '/live.html?code=' + encodeURIComponent(code);
+      const qrApi = 'https://qrserver.com' + encodeURIComponent(urlDirect);
+
+      const w = window.open('', '_blank', 'width=420,height=520');
+      w.document.write(`<!DOCTYPE html><html><head><title>Étiquette ${code}</title>
+        <style>
+          @page { size: 60mm 40mm; margin: 2mm; }
+          body { font-family: Arial, sans-serif; margin: 0; padding: 6px; display: flex; align-items: center; justify-content: space-between; border: 2px solid #000; box-sizing: border-box; }
+          .left { flex: 1; padding-right: 6px; }
+          .brand { font-size: 9px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; }
+          .code { font-size: 24px; font-weight: 900; margin: 2px 0; letter-spacing: 1px; }
+          .prod { font-size: 11px; font-weight: bold; line-height: 1.2; }
+          .price { font-size: 14px; font-weight: 900; margin-top: 3px; }
+          .client { font-size: 10px; margin-top: 2px; }
+          img { width: 78px; height: 78px; }
+        </style></head><body>
+        <div class="left">
+          <div class="brand">LIVE MAKEUP</div>
+          <div class="code">${escapeHtml(code)}</div>
+          <div class="prod">${escapeHtml(nomProd)}</div>
+          ${prixTxt ? `<div class="price">${prixTxt}</div>` : ''}
+          ${clientTxt ? `<div class="client">${escapeHtml(clientTxt)}</div>` : ''}
+        </div>
+        <img src="${qrApi}" onload="window.print()" />
+      </body></html>`);
+      w.document.close();
+    }
+
+    function imprimerEtiquetteColis(id) {
+      const c = cacheCommandes.find(x => x._id === id);
+      if (!c) return;
+      const articles = c.resumeArticles || (c.produitId ? c.produitId.nom : 'Article beauté');
+      const dateStr = new Date(c.creeLe).toLocaleDateString('fr-FR');
+      const w = window.open('', '_blank', 'width=450,height=650');
+      w.document.write(`<!DOCTYPE html><html><head><title>Colis ${escapeHtml(c.numero)}</title>
+        <style>
+          @page { size: 100mm 150mm; margin: 4mm; }
+          body { font-family: Arial, sans-serif; margin: 0; padding: 12px; border: 2px solid #000; box-sizing: border-box; color: #000; }
+          .header { display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+          .brand { font-size: 18px; font-weight: 900; }
+          .num { font-size: 16px; font-weight: 900; background: #000; color: #fff; padding: 4px 8px; }
+          .section-title { font-size: 10px; text-transform: uppercase; font-weight: bold; color: #444; margin-bottom: 4px; }
+          .dest-box { border: 2px solid #000; padding: 12px; margin: 12px 0; min-height: 95px; }
+          .dest-name { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+          .dest-addr { font-size: 15px; line-height: 1.4; font-weight: bold; }
+          .items-box { border-top: 1px dashed #000; padding-top: 10px; margin-top: 12px; font-size: 13px; }
+          .footer { margin-top: 16px; font-size: 11px; text-align: center; font-weight: bold; }
+        </style></head><body>
+        <div class="header">
+          <div><div class="brand">LIVE MAKEUP</div><div style="font-size:11px;">Expédition 48h · France</div></div>
+          <div class="num">${escapeHtml(c.numero)}</div>
+        </div>
+        <div class="section-title">Expéditeur</div>
+        <div style="font-size:12px;">Live Makeup — Service Commandes (Date : ${dateStr})</div>
+
+        <div class="dest-box">
+          <div class="section-title">Destinataire</div>
+          <div class="dest-name">${escapeHtml(c.clientNom || 'Client(e) Live Makeup')}</div>
+          <div class="dest-addr">${escapeHtml(c.adresseLivraison || '⚠️ Adresse non renseignée (voir Stripe)')}</div>
+        </div>
+
+        <div class="items-box">
+          <div class="section-title">Contenu du colis à préparer</div>
+          <div style="font-weight:bold; font-size:14px; margin-top:4px;">• ${escapeHtml(articles)}</div>
+          <div style="margin-top:6px;">Total réglé : <strong>${formatPrix(c.montantCentimes)}</strong> (${c.statut === 'payee' || c.statut === 'expediee' ? 'PAYÉ' : 'EN ATTENTE'})</div>
+        </div>
+
+        <div class="footer">Merci pour votre commande ! 💄✨</div>
+        <script>window.onload = function() { window.print(); }<\/script>
+      </body></html>`);
+      w.document.close();
     }
 
     async function changerStatut(id, statut) {
@@ -165,42 +257,9 @@
       const d = await r.json();
       if (!r.ok) { alert(d.erreur || 'Erreur'); return; }
       const code = escapeHtml(d.numeroCommande);
+      await chargerCommandes();
       document.getElementById('liveResult').innerHTML = `
         <div style="background:#dcfce7; border:1px solid #86efac; padding:14px; border-radius:12px; text-align:center;">
           <div style="font-size:0.85rem; color:#15803d; font-weight:700;">Code prêt à envoyer :</div>
           <div style="font-size:1.8rem; font-weight:800; color:#15803d; margin:4px 0 10px;">${code}</div>
-          <button onclick="copierLienLive('${code}')" class="btn-secondary" style="width:100%;">📋 Copier le code + lien direct DM</button>
-        </div>`;
-      chargerCommandes();
-    }
-
-    async function ajouterProduit() {
-      const nom = document.getElementById('nom').value.trim(), prix = parseFloat(document.getElementById('prix').value), stock = parseInt(document.getElementById('stock').value, 10), imageUrl = document.getElementById('image').value.trim(), description = document.getElementById('description').value.trim();
-      if (!nom || isNaN(prix) || isNaN(stock)) { alert('Remplis le nom, le prix et le stock.'); return; }
-      const r = await fetch('/api/admin/ajouter-produit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ nom, prixCentimes: Math.round(prix * 100), stock, imageUrl, description }) });
-      if (r.ok) { document.getElementById('msgAdd').textContent = 'Produit ajouté !'; setTimeout(() => afficherAdmin(), 600); }
-    }
-
-    async function modifierProduit(id) {
-      const p = cacheProduits.find(x => x._id === id);
-      if (!p) return;
-      const nouveauPrix = prompt('Nouveau prix en euros :', (p.prixCentimes / 100).toFixed(2));
-      if (nouveauPrix === null) return;
-      const nouveauStock = prompt('Nouveau stock :', p.stock);
-      if (nouveauStock === null) return;
-      const nouvelleImg = prompt('Lien de la photo :', p.imageUrl || '');
-      if (nouvelleImg === null) return;
-      await fetch('/api/admin/modifier-produit/' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ nom: p.nom, description: p.description, mode: p.mode, prixCentimes: Math.round(parseFloat(nouveauPrix) * 100), stock: parseInt(nouveauStock, 10), imageUrl: nouvelleImg.trim() }) });
-      afficherAdmin();
-    }
-
-    async function supprimerProduit(id) {
-      if (!confirm('Supprimer ce produit ?')) return;
-      await fetch('/api/admin/supprimer-produit/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
-      afficherAdmin();
-    }
-
-    fetch('/api/admin/verifier', { method: 'POST', headers: { 'x-admin-password': adminPass } }).then(r => { if (r.ok) afficherAdmin(); });
-  </script>
-</body>
-</html>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
