@@ -28,8 +28,8 @@
 <body>
   <header>
     <div class="nav-container">
-      <a href="/index.html" class="brand-logo"><div class="brand-icon">🔐</div><span class="brand-name">ADMIN <span>LIVE MAKEUP</span></span></a>
-      <a href="/index.html" class="nav-btn">← Retour au site</a>
+      <div class="brand-logo" style="pointer-events:none;"><div class="brand-icon">🔐</div><span class="brand-name">ADMIN <span>LIVE MAKEUP</span></span></div>
+      <a href="/index.html" class="nav-btn" style="position:relative; z-index:50;">← Retour au site</a>
     </div>
   </header>
 
@@ -197,7 +197,7 @@
           .dest-addr { font-size: 15px; line-height: 1.4; font-weight: bold; }
           .items-box { border-top: 1px dashed #000; padding-top: 10px; margin-top: 12px; font-size: 13px; }
           .footer { margin-top: 16px; font-size: 11px; text-align: center; font-weight: bold; }
-        </style></head><body>
+        </style></head><body onload="window.print()">
         <div class="header">
           <div><div class="brand">LIVE MAKEUP</div><div style="font-size:11px;">Expédition 48h · France</div></div>
           <div class="num">${escapeHtml(c.numero)}</div>
@@ -218,11 +218,9 @@
         </div>
 
         <div class="footer">Merci pour votre commande ! 💄✨</div>
-        <script>window.onload = function() { window.print(); }<\/script>
       </body></html>`);
       w.document.close();
     }
-
     async function changerStatut(id, statut) {
       await fetch('/api/admin/commande-statut/' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ statut }) });
       chargerCommandes();
@@ -263,3 +261,39 @@
           <div style="font-size:0.85rem; color:#15803d; font-weight:700;">Code prêt à envoyer :</div>
           <div style="font-size:1.8rem; font-weight:800; color:#15803d; margin:4px 0 10px;">${code}</div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button onclick="copierLienLive('${code}')" class="btn-secondary" style="flex:1;">📋 Copier lien DM</button>
+            <button onclick="imprimerEtiquetteLive('${code}')" class="btn-primary" style="flex:1;">🏷️ Imprimer étiquette LIVE</button>
+          </div>
+        </div>`;
+    }
+
+    async function ajouterProduit() {
+      const nom = document.getElementById('nom').value.trim(), prix = parseFloat(document.getElementById('prix').value), stock = parseInt(document.getElementById('stock').value, 10), imageUrl = document.getElementById('image').value.trim(), description = document.getElementById('description').value.trim();
+      if (!nom || isNaN(prix) || isNaN(stock)) { alert('Remplis le nom, le prix et le stock.'); return; }
+      const r = await fetch('/api/admin/ajouter-produit', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ nom, prixCentimes: Math.round(prix * 100), stock, imageUrl, description }) });
+      if (r.ok) { document.getElementById('msgAdd').textContent = 'Produit ajouté !'; setTimeout(() => afficherAdmin(), 600); }
+    }
+
+    async function modifierProduit(id) {
+      const p = cacheProduits.find(x => x._id === id);
+      if (!p) return;
+      const nouveauPrix = prompt('Nouveau prix en euros :', (p.prixCentimes / 100).toFixed(2));
+      if (nouveauPrix === null) return;
+      const nouveauStock = prompt('Nouveau stock :', p.stock);
+      if (nouveauStock === null) return;
+      const nouvelleImg = prompt('Lien de la photo :', p.imageUrl || '');
+      if (nouvelleImg === null) return;
+      await fetch('/api/admin/modifier-produit/' + encodeURIComponent(id), { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ nom: p.nom, description: p.description, mode: p.mode, prixCentimes: Math.round(parseFloat(nouveauPrix) * 100), stock: parseInt(nouveauStock, 10), imageUrl: nouvelleImg.trim() }) });
+      afficherAdmin();
+    }
+
+    async function supprimerProduit(id) {
+      if (!confirm('Supprimer ce produit ?')) return;
+      await fetch('/api/admin/supprimer-produit/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
+      afficherAdmin();
+    }
+
+    fetch('/api/admin/verifier', { method: 'POST', headers: { 'x-admin-password': adminPass } }).then(r => { if (r.ok) afficherAdmin(); });
+  </script>
+</body>
+</html>
