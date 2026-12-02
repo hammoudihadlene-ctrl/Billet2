@@ -131,6 +131,7 @@
       const email = document.getElementById('reg-email').value.trim();
       const pass = document.getElementById('reg-pass').value;
       if (!nom || !email || !pass) { setMsg('msg-reg', 'Veuillez remplir tous les champs.', false); return; }
+      if (pass.length < 6) { setMsg('msg-reg', 'Le mot de passe doit contenir au moins 6 caractères.', false); return; }
       try {
         const r = await fetch('/api/client/inscription', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -138,10 +139,8 @@
         });
         const d = await r.json();
         if (!r.ok) throw new Error(d.erreur || 'Erreur lors de l’inscription');
-        setMsg('msg-reg', 'Compte créé avec succès ! Vous pouvez maintenant vous connecter.', true);
-        document.getElementById('reg-nom').value = '';
-        document.getElementById('reg-email').value = '';
-        document.getElementById('reg-pass').value = '';
+        localStorage.setItem('client_nom', nom);
+        afficherEtatClient();
       } catch (e) { setMsg('msg-reg', e.message, false); }
     }
 
