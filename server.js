@@ -47,9 +47,12 @@ const Avis = mongoose.model('Avis', new mongoose.Schema({
   commentaire: { type: String, required: true }, produitNom: String, creeLe: { type: Date, default: Date.now }
 }));
 
+const limitePaiement = rateLimit({ windowMs: 15 * 60 * 1000, max: 25 });
+
 app.use((req, res, next) => { if (req.originalUrl === '/webhook') return next(); express.json()(req, res, next); });
 app.use(express.static('public'));
 app.get('/admin', (req, res) => res.sendFile(__dirname + '/public/admin.html'));
+
 app.get('/api/avis', async (req, res) => {
   try {
     let liste = await Avis.find().sort({ creeLe: -1 }).limit(12);
@@ -100,15 +103,30 @@ app.get('/api/produits-publics', async (req, res) => { try { res.json(await Prod
 app.get('/api/produit/:id', async (req, res) => {
   try { const p = await Produit.findById(req.params.id); if (!p) return res.status(404).json({ erreur: 'Introuvable' }); res.json(p); } catch { res.status(400).json({ erreur: 'ID invalide' }); }
 });
-app.get('/api/produit-code/:code', async (req, res) => {
+
+app.get('/api/produit-code/:code', limitePaiement, async (req, res) => {
   try {
     const commande = await Commande.findOne({ numero: req.params.code.toUpperCase() }).populate('produitId');
     if (!commande || !commande.produitId) return res.status(404).json({ erreur: 'Code commande introuvable.' });
     if (commande.statut === 'payee' || commande.statut === 'expediee') return res.status(400).json({ erreur: 'Cette commande a déjà été payée.' });
-    res.json({ _id: commande.produitId._id, nom: commande.produitId.nom, prixCentimes: commande.produitId.prixCentimes, imageUrl: commande.produitId.imageUrl, nomCliente: commande.clientNom });
+
+    const expireLe = new Date(commande.creeLe).getTime() + 2 * 60 * 60 * 1000;
+    if (Date.now() > expireLe) {
+      commande.statut = 'annulee';
+      await commande.save();
+      return res.status(410).json({ erreur: 'Ce code LIVE a expiré (délai de 2h dépassé).' });
+    }
+
+    res.json({
+      _id: commande.produitId._id,
+      nom: commande.produitId.nom,
+      prixCentimes: commande.produitId.prixCentimes,
+      imageUrl: commande.produitId.imageUrl,
+      nomCliente: commande.clientNom,
+      expireLe
+    });
   } catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
-
 app.post('/api/admin/verifier', verifierAdmin, (req, res) => res.json({ success: true }));
 app.get('/api/admin/commandes', verifierAdmin, async (req, res) => {
   try { res.json(await Commande.find().populate('produitId').sort({ creeLe: -1 }).limit(100)); } catch { res.status(500).json({ erreur: 'Erreur commandes' }); }
@@ -144,19 +162,54 @@ app.post('/api/creer-commande', verifierAdmin, async (req, res) => {
   } catch { res.status(500).json({ erreur: 'Erreur serveur' }); }
 });
 
-const limitePaiement = rateLimit({ windowMs: 15 * 60 * 1000, max: 15 });
+function getOptionsLivraison(totalCentimes) {
+  if (totalCentimes >= 4500) {
+    return [{
+      shipping_rate_data: {
+        type: 'fixed_amount',
+        fixed_amount: { amount: 0, currency: 'eur' },
+        display_name: 'Livraison Offerte (dès 45 € d’achat)',
+        delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 4 } }
+      }
+    }];
+  }
+  return [
+    {
+      shipping_rate_data: {
+        type: 'fixed_amount',
+        fixed_amount: { amount: 450, currency: 'eur' },
+        display_name: 'Point Relais (Mondial Relay)',
+        delivery_estimate: { minimum: { unit: 'business_day', value: 3 }, maximum: { unit: 'business_day', value: 5 } }
+      }
+    },
+    {
+      shipping_rate_data: {
+        type: 'fixed_amount',
+        fixed_amount: { amount: 650, currency: 'eur' },
+        display_name: 'Domicile Rapide 48h (Colissimo)',
+        delivery_estimate: { minimum: { unit: 'business_day', value: 2 }, maximum: { unit: 'business_day', value: 3 } }
+      }
+    }
+  ];
+}
+
 app.post('/api/payer-live', limitePaiement, async (req, res) => {
   try {
     if (!stripe) return res.status(500).json({ erreur: 'Stripe non configuré.' });
     const commande = await Commande.findOne({ numero: String(req.body.code || '').toUpperCase() }).populate('produitId');
     if (!commande || !commande.produitId) return res.status(404).json({ erreur: 'Code introuvable.' });
     if (commande.statut === 'payee' || commande.statut === 'expediee') return res.status(400).json({ erreur: 'Déjà payée.' });
+    if (Date.now() > new Date(commande.creeLe).getTime() + 2 * 60 * 60 * 1000) {
+      return res.status(410).json({ erreur: 'Ce code LIVE a expiré (2h dépassées).' });
+    }
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [{ price_data: { currency: 'eur', product_data: { name: `${commande.produitId.nom} (${commande.numero})` }, unit_amount: commande.montantCentimes }, quantity: 1 }],
       mode: 'payment', metadata: { numero_commande: commande.numero },
       shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] },
-      success_url: process.env.BASE_URL + '/boutique.html?paiement=succes', cancel_url: process.env.BASE_URL + '/live.html'
+      shipping_options: getOptionsLivraison(commande.montantCentimes),
+      success_url: process.env.BASE_URL + '/boutique.html?paiement=succes',
+      cancel_url: process.env.BASE_URL + '/live.html?code=' + encodeURIComponent(commande.numero)
     });
     res.json({ url: session.url });
   } catch { res.status(500).json({ erreur: 'Erreur paiement Stripe.' }); }
@@ -186,6 +239,7 @@ app.post('/api/acheter-panier', limitePaiement, async (req, res) => {
       payment_method_types: ['card'], line_items, mode: 'payment',
       metadata: { numero_commande: numeroWeb, panier_json: JSON.stringify(itemsMeta) },
       shipping_address_collection: { allowed_countries: ['FR', 'BE', 'CH', 'LU'] },
+      shipping_options: getOptionsLivraison(totalCentimes),
       success_url: process.env.BASE_URL + '/boutique.html?paiement=succes', cancel_url: process.env.BASE_URL + '/boutique.html'
     });
     res.json({ url: session.url });
