@@ -112,16 +112,78 @@
         </div>
         <div class="products-grid" id="vitrineAccueil">Chargement de la sélection...</div>
       </section>
-      <!-- Barre de réassurance et section des avis clients -->
-      <div class="trust-bar">...</div>
-      <section style="margin-top:20px;">...</section>
-    </div>
-  </main>
-  <footer>...</footer>
   <script src="/app.js"></script>
   <script>
-    // Scripts de gestion du code live, déclencheur admin secret (5 clics), chargement de la vitrine et des avis.
-    // Retrouvez l'intégralité du code HTML et JavaScript dans la source d'origine.
+    function allerCodeLive() {
+      const code = document.getElementById('heroCodeInput').value.trim().toUpperCase();
+      if (!code) { window.location.href = '/live.html'; return; }
+      window.location.href = '/live.html?code=' + encodeURIComponent(code);
+    }
+
+    (function() {
+      const trigger = document.getElementById('adminSecretTrigger');
+      let clics = 0, timer = null;
+      if (trigger) {
+        trigger.addEventListener('click', function() {
+          clics++;
+          clearTimeout(timer);
+          if (clics >= 5) { clics = 0; window.location.href = '/admin.html'; }
+          else { timer = setTimeout(() => { clics = 0; }, 1500); }
+        });
+      }
+    })();
+
+    async function chargerVitrine() {
+      const box = document.getElementById('vitrineAccueil');
+      try {
+        let r = await fetch('/api/produits-publics');
+        if (!r.ok) r = await fetch('/api/produits');
+        const all = await r.json();
+        const phares = all.filter(p => p.mode !== 'live' && p.stock > 0).slice(0, 4);
+        if (!phares.length) {
+          box.innerHTML = '<p style="color:var(--muted);">Découvre nos nouveautés dans la <a href="/boutique.html" style="color:var(--primary); font-weight:700;">boutique</a>.</p>';
+          return;
+        }
+        box.innerHTML = phares.map(p => {
+          const img = typeof getSafeImage === 'function' ? getSafeImage(p.imageUrl, p.nom) : (p.imageUrl || '');
+          const secours = typeof getPhotoSecours === 'function' ? getPhotoSecours(p.nom) : '';
+          const prix = typeof formatPrix === 'function' ? formatPrix(p.prixCentimes) : ((p.prixCentimes / 100).toFixed(2).replace('.', ',') + ' €');
+          return `<article class="product-card"><a href="/produit.html?id=${encodeURIComponent(p._id)}"><img src="${img}" onerror="this.onerror=null;${secours ? `this.src='${secours}'` : ''}" alt="${escapeHtml(p.nom)}" class="product-img"></a><div class="product-info"><div><a href="/produit.html?id=${encodeURIComponent(p._id)}" style="text-decoration:none;"><div class="product-title">${escapeHtml(p.nom)}</div></a><div class="product-price">${prix}</div></div><a href="/produit.html?id=${encodeURIComponent(p._id)}" class="btn-secondary" style="width:100%;">Voir le produit →</a></div></article>`;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<p style="color:var(--muted);">Catalogue disponible dans l\'onglet Boutique.</p>';
+      }
+    }
+
+    async function chargerAvis() {
+      try {
+        const r = await fetch('/api/avis');
+        if (!r.ok) return;
+        const avis = await r.json();
+        if (Array.isArray(avis) && avis.length > 0) {
+          document.getElementById('listeAvis').innerHTML = avis.map(a => `<div class="avis-card"><div class="avis-top"><span class="avis-stars">${'★'.repeat(a.note || 5)}${'☆'.repeat(5 - (a.note || 5))}</span><span class="badge-verif">Cliente Live</span></div><p style="font-size:0.92rem; margin-bottom:8px;">« ${escapeHtml(a.commentaire)} »</p><strong style="font-size:0.85rem; color:var(--muted);">— ${escapeHtml(a.auteur)}</strong></div>`).join('');
+        }
+      } catch (e) {}
+    }
+
+    async function publierAvis() {
+      const auteur = document.getElementById('avisAuteur').value.trim();
+      const note = parseInt(document.getElementById('avisNote').value, 10);
+      const commentaire = document.getElementById('avisCommentaire').value.trim();
+      if (!auteur || !commentaire) { alert('Merci de remplir ton prénom et ton commentaire.'); return; }
+      try {
+        const r = await fetch('/api/avis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auteur, note, commentaire }) });
+        if (r.ok) {
+          document.getElementById('avisAuteur').value = '';
+          document.getElementById('avisCommentaire').value = '';
+          document.getElementById('avisMsg').textContent = 'Merci ! Ton avis a bien été publié.';
+          chargerAvis();
+        }
+      } catch (e) {}
+    }
+
+    chargerVitrine();
+    chargerAvis();
   </script>
 </body>
 </html>
