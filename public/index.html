@@ -112,6 +112,66 @@
         </div>
         <div class="products-grid" id="vitrineAccueil">Chargement de la sélection...</div>
       </section>
+      <div class="trust-bar">
+        <div class="trust-item"><div class="trust-icon">🚚</div><div><h4>Expédition sous 48h</h4><p>Préparé avec soin en France</p></div></div>
+        <div class="trust-item"><div class="trust-icon">🔒</div><div><h4>Paiement 100% sécurisé</h4><p>CB, Apple Pay & Google Pay</p></div></div>
+        <div class="trust-item"><div class="trust-icon">✨</div><div><h4>Marques authentiques</h4><p>Sélectionnées et testées en direct</p></div></div>
+        <div class="trust-item"><div class="trust-icon">💬</div><div><h4>Conseils en direct</h4><p>Pose tes questions pendant le live</p></div></div>
+      </div>
+
+      <section style="margin-top:20px;">
+        <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:6px; color:var(--secondary);">💬 L'avis de nos clientes</h2>
+        <p style="color:var(--muted); margin-bottom:22px;">Elles ont commandé pendant nos lives ou sur la boutique.</p>
+        <div id="listeAvis" class="avis-grid"></div>
+        <div class="card" style="margin-top:24px;">
+          <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:6px;">Laisser un avis</h3>
+          <p style="font-size:0.88rem; color:var(--muted);">Partage ton expérience avec la communauté Live Makeup.</p>
+          <div class="avis-form">
+            <input type="text" id="avisAuteur" class="avis-input" placeholder="Ton prénom">
+            <select id="avisNote" class="avis-input">
+              <option value="5">★★★★★ (5/5)</option>
+              <option value="4">★★★★☆ (4/5)</option>
+              <option value="3">★★★☆☆ (3/5)</option>
+            </select>
+            <input type="text" id="avisCommentaire" class="avis-input" placeholder="Ton commentaire...">
+            <button onclick="publierAvis()" class="btn-primary">Publier</button>
+          </div>
+          <div id="avisMsg" style="margin-top:10px; font-weight:700; font-size:0.88rem; color:#16a34a;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h3>LIVE MAKEUP</h3>
+        <p>Ton rendez-vous beauté en direct sur TikTok & Instagram. Des exclusivités à prix doux livrées chez toi.</p>
+      </div>
+      <div class="footer-col">
+        <h3>NAVIGATION</h3>
+        <a href="/live.html">Valider un code LIVE</a>
+        <a href="/boutique.html">Boutique en ligne</a>
+        <a href="/lives.html">Voir les Replays</a>
+        <a href="/compte.html">Mon Compte</a>
+      </div>
+      <div class="footer-col">
+        <h3>HYGIÈNE & RETOURS</h3>
+        <p>Retour sous <strong>14 jours</strong> sur produits non ouverts (Art. L221-28).</p>
+      </div>
+      <div class="footer-col">
+        <h3>INFORMATIONS</h3>
+        <a href="/mentions-legales.html">Mentions légales</a>
+        <a href="/mentions-legales.html#cgv">Conditions Générales de Vente</a>
+        <a href="/mentions-legales.html#confidentialite">Politique de confidentialité</a>
+        <a href="/mentions-legales.html#retours">Retours & Médiation</a>
+      </div>
+    </div>
+    <div class="footer-bottom" id="adminSecretTrigger" style="cursor:pointer; user-select:none;">
+      © 2026 Live Makeup — Tous droits réservés.
+    </div>
+  </footer>
+
   <script src="/app.js"></script>
   <script>
     function allerCodeLive() {
