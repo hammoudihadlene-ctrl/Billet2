@@ -75,49 +75,26 @@
       </div>
     </div>
   </main>
+
   <script>
     var adminPass = sessionStorage.getItem('adminPass') || '';
     var cmds = [];
 
-    function esc(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+    document.getElementById('btnEye').onclick = function() {
+      var p = document.getElementById('passInput');
+      p.type = (p.type === 'password') ? 'text' : 'password';
+    };
 
-    document.getElementById('expAddr').value = localStorage.getItem('expAddr') || 'LIVE MAKEUP - Service Expedition';
-    document.getElementById('expAddr').addEventListener('change', function() {
-      localStorage.setItem('expAddr', this.value);
-    });
+    document.getElementById('passInput').onkeydown = function(e) {
+      if (e.key === 'Enter') document.getElementById('btnLogin').click();
+    };
 
-    document.getElementById('btnEye').addEventListener('click', function() {
-      var inp = document.getElementById('passInput');
-      inp.type = (inp.type === 'password') ? 'text' : 'password';
-    });
-
-    document.getElementById('passInput').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') connexion();
-    });
-
-    document.getElementById('btnLogin').addEventListener('click', function() {
-      connexion();
-    });
-
-    document.getElementById('btnLogout').addEventListener('click', function() {
-      sessionStorage.removeItem('adminPass');
-      location.reload();
-    });
-
-    document.getElementById('btnCreerLive').addEventListener('click', creerLive);
-    document.getElementById('btnRefreshCmd').addEventListener('click', chargerCommandes);
-    document.getElementById('btnAddProd').addEventListener('click', ajouterProd);
-
-    async function connexion(auto) {
+    document.getElementById('btnLogin').onclick = async function() {
       var err = document.getElementById('errText');
-      var btn = document.getElementById('btnLogin');
-      var code = (auto !== undefined ? auto : document.getElementById('passInput').value).trim();
+      var code = document.getElementById('passInput').value.trim();
       err.style.display = 'none';
-      if (!code) { err.textContent = 'Entrez le mot de passe.'; err.style.display = 'block'; return; }
-
-      btn.textContent = 'Verification...';
+      if (!code) { err.textContent = 'Entrez le mot de passe'; err.style.display = 'block'; return; }
+      this.textContent = 'Verification...';
       try {
         var r = await fetch('/api/admin/login', { method: 'POST', headers: { 'x-admin-password': code } });
         if (!r.ok) {
@@ -129,15 +106,32 @@
         document.getElementById('loginCard').style.display = 'none';
         document.getElementById('dashboard').style.display = 'block';
         document.getElementById('btnLogout').style.display = 'inline-block';
-        chargerProds();
-        chargerCommandes();
-        chargerAvis();
+        if (typeof chargerTout === 'function') chargerTout();
       } catch (e) {
         sessionStorage.removeItem('adminPass');
         err.textContent = e.message;
         err.style.display = 'block';
       }
-      btn.textContent = 'Se connecter';
+      this.textContent = 'Se connecter';
+    };
+
+    document.getElementById('btnLogout').onclick = function() {
+      sessionStorage.removeItem('adminPass');
+      location.reload();
+    };
+  </script>
+  <script>
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    document.getElementById('expAddr').value = localStorage.getItem('expAddr') || 'LIVE MAKEUP - Service Expedition';
+    document.getElementById('expAddr').onchange = function() { localStorage.setItem('expAddr', this.value); };
+
+    function chargerTout() {
+      chargerProds();
+      chargerCommandes();
+      chargerAvis();
     }
 
     async function chargerProds() {
@@ -151,7 +145,7 @@
       }).join('');
     }
 
-    async function ajouterProd() {
+    document.getElementById('btnAddProd').onclick = async function() {
       var nom = document.getElementById('pNom').value.trim();
       var prix = parseFloat(document.getElementById('pPrix').value);
       var stock = parseInt(document.getElementById('pStock').value, 10) || 0;
@@ -166,15 +160,15 @@
       document.getElementById('pPrix').value = '';
       document.getElementById('pImg').value = '';
       chargerProds();
-    }
+    };
 
     async function supprProd(id) {
       if (!confirm('Supprimer ?')) return;
-      await fetch('/api/admin/supprimer-produit/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
+      await fetch('/api/admin/supprimer-produit/' + id, { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
       chargerProds();
     }
 
-    async function creerLive() {
+    document.getElementById('btnCreerLive').onclick = async function() {
       var produitId = document.getElementById('liveProd').value;
       var clientNom = document.getElementById('liveClient').value.trim();
       if (!produitId) return alert('Choisissez un produit');
@@ -187,25 +181,26 @@
       if (!r.ok) return alert(d.erreur || 'Erreur');
       var code = d.numero || d.code;
       document.getElementById('liveClient').value = '';
-      document.getElementById('resLive').innerHTML = 'Code: <strong>' + esc(code) + '</strong> <button class="btn btn-dark" style="padding:5px 10px; font-size:0.8rem;" onclick="copierLien(\'' + esc(code) + '\')">Copier lien</button>';
+      document.getElementById('resLive').innerHTML = 'Code: <strong>' + esc(code) + '</strong> <button class="btn btn-dark" style="padding:5px 10px;font-size:0.8rem;" onclick="copierLien(\'' + esc(code) + '\')">Copier lien</button>';
       chargerCommandes();
-    }
+    };
 
     function copierLien(code) {
-      navigator.clipboard.writeText(window.location.origin + '/live.html?code=' + encodeURIComponent(code));
+      navigator.clipboard.writeText(window.location.origin + '/live.html?code=' + code);
       alert('Lien copie !');
     }
 
+    document.getElementById('btnRefreshCmd').onclick = chargerCommandes;
     async function chargerCommandes() {
       var r = await fetch('/api/admin/commandes', { headers: { 'x-admin-password': adminPass } });
       cmds = await r.json();
       document.getElementById('listeCmd').innerHTML = cmds.map(function(c, i) {
-        return '<div class="row" style="flex-direction:column; align-items:stretch;">' +
-          '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">' +
+        return '<div class="row" style="flex-direction:column;align-items:stretch;">' +
+          '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
             '<div><strong>#' + esc(c.numero) + '</strong> - ' + esc(c.clientNom || 'Cliente') + ' (' + (c.montantCentimes / 100).toFixed(2) + ' EUR) <span class="badge st-' + esc(c.statut) + '">' + esc(c.statut) + '</span>' +
             '<br><small>' + esc(c.resumeArticles || '') + ' | ' + esc(c.adresseLivraison || 'Adresse manquante') + '</small></div>' +
-            '<div style="display:flex; gap:6px;">' +
-              '<select style="width:auto; margin:0; padding:5px;" onchange="majStatut(\'' + c._id + '\', this.value)">' +
+            '<div style="display:flex;gap:6px;">' +
+              '<select style="width:auto;margin:0;padding:5px;" onchange="majStatut(\'' + c._id + '\', this.value)">' +
                 '<option value="en_attente"' + (c.statut === 'en_attente' ? ' selected' : '') + '>En attente</option>' +
                 '<option value="payee"' + (c.statut === 'payee' ? ' selected' : '') + '>Payee</option>' +
                 '<option value="expediee"' + (c.statut === 'expediee' ? ' selected' : '') + '>Expediee</option>' +
@@ -214,9 +209,9 @@
               '<button class="btn-del" onclick="supprCmd(\'' + c._id + '\')">X</button>' +
             '</div>' +
           '</div>' +
-          '<div style="display:flex; gap:8px; margin-top:8px;">' +
-            '<button class="btn" style="padding:6px 12px; font-size:0.82rem;" onclick="etiquetteLive(' + i + ')">Etiquette LIVE</button>' +
-            '<button class="btn btn-dark" style="padding:6px 12px; font-size:0.82rem;" onclick="etiquetteColis(' + i + ')">Etiquette Expedition</button>' +
+          '<div style="display:flex;gap:8px;margin-top:8px;">' +
+            '<button class="btn" style="padding:6px 12px;font-size:0.82rem;" onclick="etiquetteLive(' + i + ')">Etiquette LIVE</button>' +
+            '<button class="btn btn-dark" style="padding:6px 12px;font-size:0.82rem;" onclick="etiquetteColis(' + i + ')">Etiquette Expedition</button>' +
           '</div></div>';
       }).join('') || '<p>Aucune commande.</p>';
     }
@@ -224,52 +219,26 @@
     function etiquetteLive(i) {
       var c = cmds[i];
       var w = window.open('', '_blank', 'width=400,height=500');
-      w.document.write('<html><body style="font-family:sans-serif;text-align:center;padding:20px;">' +
-        '<div style="border:3px dashed #e11d48;padding:18px;border-radius:12px;">' +
-        '<h3 style="color:#e11d48;margin:0 0 8px;">LIVE MAKEUP</h3>' +
-        '<div style="background:#111;color:#fff;font-size:22px;font-weight:bold;padding:8px;border-radius:6px;">' + esc(c.numero) + '</div>' +
-        '<h2>' + esc(c.clientNom || 'Cliente') + '</h2>' +
-        '<p style="background:#f4f4f5;padding:10px;border-radius:6px;"><strong>' + esc(c.resumeArticles || '') + '</strong><br>Total: ' + (c.montantCentimes / 100).toFixed(2) + ' EUR</p>' +
-        '<p>Statut: <strong>' + esc(c.statut).toUpperCase() + '</strong></p>' +
-        '</div></body></html>');
-      w.document.close();
-      w.focus();
-      w.print();
+      w.document.write('<html><body style="font-family:sans-serif;text-align:center;padding:20px;"><div style="border:3px dashed #e11d48;padding:18px;border-radius:12px;"><h3 style="color:#e11d48;margin:0 0 8px;">LIVE MAKEUP</h3><div style="background:#111;color:#fff;font-size:22px;font-weight:bold;padding:8px;border-radius:6px;">' + esc(c.numero) + '</div><h2>' + esc(c.clientNom || 'Cliente') + '</h2><p style="background:#f4f4f5;padding:10px;border-radius:6px;"><strong>' + esc(c.resumeArticles || '') + '</strong><br>Total: ' + (c.montantCentimes / 100).toFixed(2) + ' EUR</p><p>Statut: <strong>' + esc(c.statut).toUpperCase() + '</strong></p></div></body></html>');
+      w.document.close(); w.focus(); w.print();
     }
 
     function etiquetteColis(i) {
       var c = cmds[i];
       var exp = document.getElementById('expAddr').value.trim();
       var w = window.open('', '_blank', 'width=480,height=620');
-      w.document.write('<html><body style="font-family:sans-serif;padding:20px;">' +
-        '<div style="border:2px solid #000;padding:16px;">' +
-        '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;"><strong>LIVE MAKEUP</strong><strong>REF: ' + esc(c.numero) + '</strong></div>' +
-        '<p style="font-size:12px;border-bottom:1px dashed #666;padding-bottom:8px;"><strong>EXPEDITEUR:</strong><br>' + esc(exp) + '</p>' +
-        '<div style="border:2px solid #000;padding:12px;margin:12px 0;">' +
-        '<div style="font-size:11px;font-weight:bold;">DESTINATAIRE:</div>' +
-        '<div style="font-size:20px;font-weight:bold;margin:4px 0;">' + esc(c.clientNom || 'Cliente') + '</div>' +
-        '<div style="font-size:16px;white-space:pre-line;">' + esc(c.adresseLivraison || 'ADRESSE MANQUANTE') + '</div>' +
-        '</div>' +
-        '<p style="font-size:13px;">Contenu: ' + esc(c.resumeArticles || '') + '</p>' +
-        '</div></body></html>');
-      w.document.close();
-      w.focus();
-      w.print();
+      w.document.write('<html><body style="font-family:sans-serif;padding:20px;"><div style="border:2px solid #000;padding:16px;"><div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;"><strong>LIVE MAKEUP</strong><strong>REF: ' + esc(c.numero) + '</strong></div><p style="font-size:12px;border-bottom:1px dashed #666;padding-bottom:8px;"><strong>EXPEDITEUR:</strong><br>' + esc(exp) + '</p><div style="border:2px solid #000;padding:12px;margin:12px 0;"><div style="font-size:11px;font-weight:bold;">DESTINATAIRE:</div><div style="font-size:20px;font-weight:bold;margin:4px 0;">' + esc(c.clientNom || 'Cliente') + '</div><div style="font-size:16px;white-space:pre-line;">' + esc(c.adresseLivraison || 'ADRESSE MANQUANTE') + '</div></div><p style="font-size:13px;">Contenu: ' + esc(c.resumeArticles || '') + '</p></div></body></html>');
+      w.document.close(); w.focus(); w.print();
     }
 
     async function majStatut(id, statut) {
-    async function majStatut(id, statut) {
-      await fetch('/api/admin/commande-statut/' + encodeURIComponent(id), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
-        body: JSON.stringify({ statut: statut })
-      });
+      await fetch('/api/admin/commande-statut/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass }, body: JSON.stringify({ statut: statut }) });
       chargerCommandes();
     }
 
     async function supprCmd(id) {
-      if (!confirm('Supprimer cette commande ?')) return;
-      await fetch('/api/admin/supprimer-commande/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
+      if (!confirm('Supprimer ?')) return;
+      await fetch('/api/admin/supprimer-commande/' + id, { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
       chargerCommandes();
     }
 
@@ -277,17 +246,19 @@
       var r = await fetch('/api/avis');
       var list = await r.json();
       document.getElementById('listeAvis').innerHTML = list.filter(function(a) { return a._id && a._id.length > 5; }).map(function(a) {
-        return '<div class="row"><div><strong>' + esc(a.auteur) + '</strong> (' + a.note + '/5)<br><small>' + esc(a.commentaire) + '</small></div>' +
-               '<button class="btn-del" onclick="supprAvis(\'' + a._id + '\')">Supprimer</button></div>';
+        return '<div class="row"><div><strong>' + esc(a.auteur) + '</strong> (' + a.note + '/5)<br><small>' + esc(a.commentaire) + '</small></div><button class="btn-del" onclick="supprAvis(\'' + a._id + '\')">Supprimer</button></div>';
       }).join('') || '<p>Aucun avis.</p>';
     }
 
     async function supprAvis(id) {
-      await fetch('/api/admin/supprimer-avis/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
+      await fetch('/api/admin/supprimer-avis/' + id, { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
       chargerAvis();
     }
 
-    if (adminPass) connexion(adminPass);
+    if (adminPass) {
+      document.getElementById('passInput').value = adminPass;
+      document.getElementById('btnLogin').click();
+    }
   </script>
 </body>
 </html>
