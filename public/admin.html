@@ -21,7 +21,7 @@
     .pass-wrap { position: relative; }
     .pass-toggle { position: absolute; right: 12px; top: 11px; background: none; border: none; cursor: pointer; font-size: 1.1rem; color: #71717a; }
     .err-msg { color: #dc2626; font-size: 0.88rem; font-weight: 600; margin-bottom: 10px; display: none; }
-    .prod-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f4f4f5; }
+    .prod-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #f4f4f5; }
     .prod-row:last-child { border-bottom: none; }
     .badge { padding: 4px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .st-en_attente { background: #fef3c7; color: #b45309; }
@@ -43,7 +43,6 @@
   </div>
 
   <main class="container">
-    <!-- CARTE CONNEXION -->
     <div id="loginAdminCard" class="card" style="max-width:440px; margin: 40px auto;">
       <h2 style="margin-bottom:6px;">Accès Administrateur</h2>
       <p style="color:#71717a; font-size:0.9rem; margin-bottom:16px;">Entrez votre code secret pour gérer la boutique et les lives.</p>
@@ -55,10 +54,8 @@
       <button id="btnLogin" class="btn" style="width:100%;" onclick="connecterAdmin()">Se connecter</button>
     </div>
 
-    <!-- TABLEAU DE BORD (MASQUÉ AVANT CONNEXION) -->
     <div id="adminDashboard" style="display:none;">
 
-      <!-- 1. GÉNÉRER UN CODE LIVE -->
       <div class="card">
         <h2>🎥 Créer un Code Commande LIVE</h2>
         <div class="grid-2">
@@ -69,16 +66,18 @@
         <div id="resultatCodeLive" style="margin-top:12px;"></div>
       </div>
 
-      <!-- 2. COMMANDES -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h2 style="margin:0;">📦 Commandes récentes</h2>
+          <h2 style="margin:0;">📦 Commandes & Étiquettes</h2>
           <button class="btn btn-dark" style="padding:7px 12px; font-size:0.82rem;" onclick="chargerCommandes()">Actualiser</button>
+        </div>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; padding:10px 12px; border-radius:10px; margin-bottom:14px;">
+          <label style="font-size:0.8rem; font-weight:700; color:#475569; display:block; margin-bottom:4px;">📍 Votre adresse d'expéditeur (affichée sur les étiquettes colis) :</label>
+          <input type="text" id="expediteurInfo" placeholder="Ex: LIVE MAKEUP — 12 Rue de la Paix, 01100 Arbent" style="margin-bottom:0; font-size:0.85rem; padding:8px 10px;" onchange="localStorage.setItem('expediteurInfo', this.value)" />
         </div>
         <div id="listeCommandesAdmin"><p style="color:#71717a;">Chargement...</p></div>
       </div>
 
-      <!-- 3. PRODUITS -->
       <div class="card">
         <h2>💄 Ajouter un Produit</h2>
         <div class="grid-2">
@@ -94,7 +93,6 @@
         <div id="listeProduitsAdmin"></div>
       </div>
 
-      <!-- 4. AVIS CLIENTS -->
       <div class="card">
         <h2>⭐ Gestion des Avis</h2>
         <div id="listeAvisAdmin"></div>
@@ -104,6 +102,9 @@
   </main>
   <script>
     let adminPass = sessionStorage.getItem('adminPass') || '';
+    let commandesCache = [];
+
+    document.getElementById('expediteurInfo').value = localStorage.getItem('expediteurInfo') || 'LIVE MAKEUP — Service Expédition';
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
@@ -172,7 +173,6 @@
       chargerAvisAdmin();
     }
 
-    // --- 1. PRODUITS & SÉLECTEUR LIVE ---
     async function chargerProduitsAdmin() {
       try {
         const r = await fetch('/api/produits');
@@ -225,7 +225,6 @@
       chargerProduitsAdmin();
     }
 
-    // --- 2. CODES LIVE ---
     async function creerCodeLive() {
       const produitId = document.getElementById('liveProduitSelect').value;
       const clientNom = document.getElementById('liveClientNom').value.trim();
@@ -242,7 +241,7 @@
       const code = data.numero || data.code;
       document.getElementById('liveClientNom').value = '';
       document.getElementById('resultatCodeLive').innerHTML = `
-        <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; padding:12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
           <div>Code généré : <strong style="font-size:1.1rem; color:#15803d;">${escapeHtml(code)}</strong></div>
           <button class="btn btn-dark" style="padding:6px 12px; font-size:0.82rem;" onclick="copierLienLive('${escapeHtml(code)}')">Copier le lien</button>
         </div>
@@ -256,28 +255,39 @@
       alert('Lien LIVE copié : ' + lien);
     }
 
-    // --- 3. COMMANDES ---
     async function chargerCommandes() {
       try {
         const r = await fetch('/api/admin/commandes', {
           headers: { 'x-admin-password': adminPass }
         });
-        const commandes = await r.json();
-        document.getElementById('listeCommandesAdmin').innerHTML = commandes.map(c => `
-          <div class="prod-row" style="flex-wrap:wrap;">
-            <div>
-              <strong>#${escapeHtml(c.numero)}</strong> — ${escapeHtml(c.clientNom || 'Cliente')} (${(c.montantCentimes / 100).toFixed(2)} €)
-              <span class="badge st-${escapeHtml(c.statut)}">${escapeHtml(c.statut)}</span>
-              <br><span style="font-size:0.82rem; color:#52525b;">${escapeHtml(c.resumeArticles || '')} ${c.adresseLivraison ? '• ' + escapeHtml(c.adresseLivraison) : ''}</span>
+        commandesCache = await r.json();
+        document.getElementById('listeCommandesAdmin').innerHTML = commandesCache.map((c, idx) => `
+          <div class="prod-row" style="flex-direction:column; align-items:stretch; gap:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong>#${escapeHtml(c.numero)}</strong> — ${escapeHtml(c.clientNom || 'Cliente')} (${(c.montantCentimes / 100).toFixed(2)} €)
+                <span class="badge st-${escapeHtml(c.statut)}">${escapeHtml(c.statut)}</span>
+                <br><span style="font-size:0.83rem; color:#52525b;">🛍️ ${escapeHtml(c.resumeArticles || 'Article LIVE')}</span>
+                ${c.adresseLivraison ? `<br><span style="font-size:0.82rem; color:#0f172a;">📍 ${escapeHtml(c.adresseLivraison)}</span>` : '<br><span style="font-size:0.8rem; color:#d97706;">⚠️ Adresse non renseignée</span>'}
+              </div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select style="width:auto; margin:0; padding:6px 8px; font-size:0.82rem;" onchange="changerStatut('${c._id}', this.value)">
+                  <option value="en_attente" ${c.statut === 'en_attente' ? 'selected' : ''}>En attente</option>
+                  <option value="payee" ${c.statut === 'payee' ? 'selected' : ''}>Payée</option>
+                  <option value="expediee" ${c.statut === 'expediee' ? 'selected' : ''}>Expédiée</option>
+                  <option value="annulee" ${c.statut === 'annulee' ? 'selected' : ''}>Annulée</option>
+                </select>
+                <button class="btn-del" onclick="supprimerCommande('${c._id}')">Supprimer</button>
+              </div>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <select style="width:auto; margin:0; padding:5px 8px; font-size:0.82rem;" onchange="changerStatut('${c._id}', this.value)">
-                <option value="en_attente" ${c.statut === 'en_attente' ? 'selected' : ''}>En attente</option>
-                <option value="payee" ${c.statut === 'payee' ? 'selected' : ''}>Payée</option>
-                <option value="expediee" ${c.statut === 'expediee' ? 'selected' : ''}>Expédiée</option>
-                <option value="annulee" ${c.statut === 'annulee' ? 'selected' : ''}>Annulée</option>
-              </select>
-              <button class="btn-del" onclick="supprimerCommande('${c._id}')">Supprimer</button>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="imprimerEtiquetteLive(${idx})" style="background:#fdf2f8; color:#be185d; border:1px solid #fbcfe8; padding:7px 12px; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                🏷️ Étiquette LIVE
+              </button>
+              <button type="button" onclick="imprimerEtiquetteExpedition(${idx})" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:7px 12px; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer;">
+                📦 Étiquette Expédition
+              </button>
             </div>
           </div>
         `).join('') || '<p style="color:#71717a;">Aucune commande pour le moment.</p>';
@@ -286,49 +296,13 @@
       }
     }
 
-    async function changerStatut(id, statut) {
-      await fetch('/api/admin/commande-statut/' + encodeURIComponent(id), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
-        body: JSON.stringify({ statut })
-      });
-      chargerCommandes();
-    }
-
-    async function supprimerCommande(id) {
-      if (!confirm('Supprimer cette commande ?')) return;
-      await fetch('/api/admin/supprimer-commande/' + encodeURIComponent(id), {
-        method: 'DELETE',
-        headers: { 'x-admin-password': adminPass }
-      });
-      chargerCommandes();
-    }
-
-    // --- 4. AVIS ---
-    async function chargerAvisAdmin() {
-      const r = await fetch('/api/avis');
-      const avis = await r.json();
-      document.getElementById('listeAvisAdmin').innerHTML = avis.filter(a => a._id && a._id.length > 5).map(a => `
-        <div class="prod-row">
-          <div>
-            <strong>${escapeHtml(a.auteur)}</strong> (${a.note}/5)
-            <br><span style="font-size:0.85rem; color:#52525b;">${escapeHtml(a.commentaire)}</span>
-          </div>
-          <button class="btn-del" onclick="supprimerAvis('${a._id}')">Supprimer</button>
-        </div>
-      `).join('') || '<p style="color:#71717a;">Aucun avis client personnalisé publié.</p>';
-    }
-
-    async function supprimerAvis(id) {
-      await fetch('/api/admin/supprimer-avis/' + encodeURIComponent(id), {
-        method: 'DELETE',
-        headers: { 'x-admin-password': adminPass }
-      });
-      chargerAvisAdmin();
-    }
-
-    // Reconnexion automatique si une session est déjà active
-    if (adminPass) connecterAdmin(adminPass);
-  </script>
-</body>
-</html>
+    function imprimerEtiquetteLive(idx) {
+      const c = commandesCache[idx];
+      if (!c) return;
+      const dateStr = new Date(c.creeLe || Date.now()).toLocaleDateString('fr-FR');
+      const w = window.open('', '_blank', 'width=420,height=520');
+      w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Étiquette LIVE ${escapeHtml(c.numero)}</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 16px; background: #fff; color: #111; }
+        .ticket { border: 3px dashed #e11d48; border-radius: 14px; padding: 18px; max-width: 340px; margin: 0 auto; text-align: center; }
+        .brand { font-weight: 900; font-size: 1.1rem; letter-spacing: 1px; color: #e11d48; margin-bottom: 6px; }
